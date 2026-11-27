@@ -1,0 +1,46 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Testcontainers.PostgreSql;
+
+namespace Obvestila.Tests;
+
+/// <summary>Storitev, povezana na začasen Postgres v Dockerju.</summary>
+public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    public const string JwtSkrivnost = "testna-skrivnost-dolga-vsaj-32-bajtov";
+
+    private const string Uporabnik = "kino";
+    private const string Geslo = "geslo";
+    private const string Baza = "obvestila_db";
+
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16")
+        .WithUsername(Uporabnik)
+        .WithPassword(Geslo)
+        .WithDatabase(Baza)
+        .Build();
+
+    public Task InitializeAsync()
+    {
+        return _postgres.StartAsync();
+    }
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder gostitelj)
+    {
+        var naslovBaze = $"postgres://{Uporabnik}:{Geslo}@{_postgres.Hostname}:{_postgres.GetMappedPublicPort(5432)}/{Baza}";
+
+        gostitelj.UseSetting("DATABASE_URL", naslovBaze);
+        gostitelj.UseSetting("JWT_SECRET", JwtSkrivnost);
+    }
+}
+
+[CollectionDefinition(Ime)]
+public class TestnaZbirka : ICollectionFixture<TestnaAplikacija>
+{
+    public const string Ime = "aplikacija";
+}
