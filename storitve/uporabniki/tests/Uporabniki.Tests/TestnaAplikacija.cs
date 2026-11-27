@@ -7,6 +7,12 @@ namespace Uporabniki.Tests;
 /// <summary>Storitev, povezana na začasen Postgres v Dockerju.</summary>
 public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    // Vsaj 64 bajtov, da lahko isti ključ podpiše tudi HS512
+    public const string JwtSkrivnost = "testna-skrivnost-dolga-vsaj-64-bajtov-da-zadosca-tudi-za-algoritem-hs512";
+
+    public const string AdminEmail = "skrbnik@primer.si";
+    public const string AdminGeslo = "skrbnisko-geslo-123";
+
     private const string Uporabnik = "kino";
     private const string Geslo = "geslo";
     private const string Baza = "uporabniki_db";
@@ -33,7 +39,9 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
         var naslovBaze = $"postgres://{Uporabnik}:{Geslo}@{_postgres.Hostname}:{_postgres.GetMappedPublicPort(5432)}/{Baza}";
 
         gostitelj.UseSetting("DATABASE_URL", naslovBaze);
-        gostitelj.UseSetting("JWT_SECRET", "testna-skrivnost-dolga-vsaj-32-bajtov");
+        gostitelj.UseSetting("JWT_SECRET", JwtSkrivnost);
+        gostitelj.UseSetting("ADMIN_EMAIL", AdminEmail);
+        gostitelj.UseSetting("ADMIN_PASSWORD", AdminGeslo);
     }
 }
 

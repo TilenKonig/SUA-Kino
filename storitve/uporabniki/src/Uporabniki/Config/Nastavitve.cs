@@ -1,9 +1,11 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Npgsql;
+using Uporabniki.Dtos;
 
 namespace Uporabniki.Config;
 
-public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc)
+public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc, RegistracijaZahteva? Admin)
 {
     // HS256 zahteva vsaj 256-bitni ključ
     private const int NajmanjsaDolzinaKljuca = 32;
@@ -17,7 +19,31 @@ public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc)
         if (jwtKljuc.Length < NajmanjsaDolzinaKljuca)
             throw new InvalidOperationException($"JWT_SECRET mora biti dolg vsaj {NajmanjsaDolzinaKljuca} bajtov.");
 
-        return new Nastavitve(povezovalniNiz, jwtKljuc);
+        return new Nastavitve(povezovalniNiz, jwtKljuc, PreberiAdmina(konfiguracija));
+    }
+
+    // Admin ni obvezen, če pa je nastavljen, veljajo ista pravila kot pri registraciji
+    private static RegistracijaZahteva? PreberiAdmina(IConfiguration konfiguracija)
+    {
+        var email = konfiguracija["ADMIN_EMAIL"];
+        var geslo = konfiguracija["ADMIN_PASSWORD"];
+
+        if (string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(geslo))
+            return null;
+
+        var admin = new RegistracijaZahteva
+        {
+            Ime = "Admin",
+            Email = email ?? string.Empty,
+            Geslo = geslo ?? string.Empty
+        };
+
+        var napake = new List<ValidationResult>();
+
+        if (!Validator.TryValidateObject(admin, new ValidationContext(admin), napake, validateAllProperties: true))
+            throw new InvalidOperationException($"ADMIN_EMAIL ali ADMIN_PASSWORD ni veljaven. {napake[0].ErrorMessage}");
+
+        return admin;
     }
 
     private static string PreberiObvezno(IConfiguration konfiguracija, string ime)
