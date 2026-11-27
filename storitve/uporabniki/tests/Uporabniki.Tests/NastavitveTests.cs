@@ -23,12 +23,23 @@ public class NastavitveTests
         Assert.Equal("ge@slo", povezava.Password);
     }
 
+    [Fact]
+    public void Preberi_OdstraniOklepajeNaslovaIpv6()
+    {
+        var nastavitve = Preberi("postgres://kino:geslo@[::1]/uporabniki_db", VeljavnaSkrivnost);
+
+        var povezava = new NpgsqlConnectionStringBuilder(nastavitve.PovezovalniNiz);
+
+        Assert.Equal("::1", povezava.Host);
+    }
+
     [Theory]
     [InlineData(null, VeljavnaSkrivnost)]
     [InlineData("ni-naslov", VeljavnaSkrivnost)]
     [InlineData("http://kino:geslo@localhost/uporabniki_db", VeljavnaSkrivnost)]
     [InlineData("postgres://kino@localhost/uporabniki_db", VeljavnaSkrivnost)]
     [InlineData("postgres://kino:geslo@localhost", VeljavnaSkrivnost)]
+    [InlineData(VeljavenNaslov + "?sslmode=require", VeljavnaSkrivnost)]
     [InlineData(VeljavenNaslov, null)]
     [InlineData(VeljavenNaslov, "prekratka")]
     public void Preberi_ZavrneNeveljavneNastavitve(string? databaseUrl, string? jwtSkrivnost)

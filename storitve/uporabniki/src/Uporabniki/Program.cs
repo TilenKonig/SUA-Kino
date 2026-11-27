@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Uporabniki.Config;
 using Uporabniki.Data;
@@ -18,7 +19,9 @@ builder.Services.AddSingleton<IPasswordHasher<Uporabnik>, PasswordHasher<Uporabn
 builder.Services.AddScoped<IUporabnikRepozitorij, UporabnikRepozitorij>();
 builder.Services.AddScoped<IUporabnikServis, UporabnikServis>();
 
-builder.Services.AddControllers();
+// Napake validacije uporabljajo ista imena polj kot JSON
+builder.Services.AddControllers(moznosti =>
+    moznosti.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();

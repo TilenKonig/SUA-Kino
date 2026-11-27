@@ -18,7 +18,11 @@ public class UporabnikRepozitorij(UporabnikiDbContext baza) : IUporabnikRepozito
             return true;
         }
         catch (DbUpdateException napaka)
-            when (napaka.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            when (napaka.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: UporabnikiDbContext.IndeksEmaila
+            })
         {
             return false;
         }

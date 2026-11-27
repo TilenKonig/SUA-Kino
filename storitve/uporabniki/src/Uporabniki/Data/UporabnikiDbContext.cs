@@ -5,6 +5,8 @@ namespace Uporabniki.Data;
 
 public class UporabnikiDbContext(DbContextOptions<UporabnikiDbContext> moznosti) : DbContext(moznosti)
 {
+    public const string IndeksEmaila = "IX_uporabniki_Email";
+
     public DbSet<Uporabnik> Uporabniki => Set<Uporabnik>();
 
     protected override void OnModelCreating(ModelBuilder graditelj)
@@ -16,6 +18,8 @@ public class UporabnikiDbContext(DbContextOptions<UporabnikiDbContext> moznosti)
         uporabnik.Property(u => u.Email).HasMaxLength(Uporabnik.NajvecjaDolzinaEmaila);
         uporabnik.Property(u => u.Vloga).HasMaxLength(Uporabnik.NajvecjaDolzinaVloge);
 
-        uporabnik.HasIndex(u => u.Email).IsUnique();
+        uporabnik.HasIndex(u => u.Email)
+            .IsUnique()
+            .HasDatabaseName(IndeksEmaila);
     }
 }

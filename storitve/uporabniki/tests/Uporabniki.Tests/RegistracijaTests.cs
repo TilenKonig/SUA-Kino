@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Uporabniki.Data;
@@ -47,9 +48,9 @@ public class RegistracijaTests(TestnaAplikacija aplikacija)
     [Fact]
     public async Task Registracija_ZasedenEmailVrne409()
     {
-        await _odjemalec.PostAsJsonAsync(Pot, new RegistracijaZahteva("Bor", "bor@primer.si", Geslo));
+        await _odjemalec.PostAsJsonAsync(Pot, Zahteva("Bor", "bor@primer.si"));
 
-        var odgovor = await _odjemalec.PostAsJsonAsync(Pot, new RegistracijaZahteva("Bor", "BOR@primer.si", Geslo));
+        var odgovor = await _odjemalec.PostAsJsonAsync(Pot, Zahteva("Bor", "BOR@primer.si"));
 
         Assert.Equal(HttpStatusCode.Conflict, odgovor.StatusCode);
     }
@@ -57,7 +58,7 @@ public class RegistracijaTests(TestnaAplikacija aplikacija)
     [Fact]
     public async Task Registracija_HkratneZahteveUstvarijoEnegaUporabnika()
     {
-        var zahteva = new RegistracijaZahteva("Cene", "cene@primer.si", Geslo);
+        var zahteva = Zahteva("Cene", "cene@primer.si");
 
         var odgovori = await Task.WhenAll(
             Enumerable.Range(0, 5).Select(_ => _odjemalec.PostAsJsonAsync(Pot, zahteva)));
@@ -70,6 +71,10 @@ public class RegistracijaTests(TestnaAplikacija aplikacija)
     [InlineData(null, "dan@primer.si", Geslo)]
     [InlineData("   ", "dan@primer.si", Geslo)]
     [InlineData("Dan", "ni-email", Geslo)]
+    [InlineData("Dan", "dan@ ", Geslo)]
+    [InlineData("Dan", " @primer.si", Geslo)]
+    [InlineData("Dan", "dan\0@primer.si", Geslo)]
+    [InlineData("Da\0n", "dan@primer.si", Geslo)]
     [InlineData("Dan", "dan@primer.si", "kratko")]
     [InlineData("Dan", "dan@primer.si", null)]
     public async Task Registracija_NeveljavniPodatkiVrnejo400(string? ime, string? email, string? geslo)
@@ -77,5 +82,21 @@ public class RegistracijaTests(TestnaAplikacija aplikacija)
         var odgovor = await _odjemalec.PostAsJsonAsync(Pot, new { ime, email, geslo });
 
         Assert.Equal(HttpStatusCode.BadRequest, odgovor.StatusCode);
+    }
+
+    [Fact]
+    public async Task Registracija_NapakeUporabljajoImenaPoljIzZahteve()
+    {
+        var odgovor = await _odjemalec.PostAsJsonAsync(Pot, new { ime = "", email = "ni-email", geslo = "kratko" });
+
+        var napake = await odgovor.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        Assert.NotNull(napake);
+        Assert.Equal(["email", "geslo", "ime"], napake.Errors.Keys.Order());
+    }
+
+    private static RegistracijaZahteva Zahteva(string ime, string email)
+    {
+        return new RegistracijaZahteva { Ime = ime, Email = email, Geslo = Geslo };
     }
 }

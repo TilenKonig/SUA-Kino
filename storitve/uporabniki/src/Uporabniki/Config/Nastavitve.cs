@@ -45,9 +45,13 @@ public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc)
         if (naslov.Scheme is not ("postgres" or "postgresql") || prijava.Length != 2 || baza.Length == 0)
             throw new InvalidOperationException(napaka);
 
+        // Parametrov ne podpiramo, zato jih ne smemo tiho prezreti
+        if (naslov.Query.Length > 0)
+            throw new InvalidOperationException(napaka);
+
         var graditelj = new NpgsqlConnectionStringBuilder
         {
-            Host = naslov.Host,
+            Host = naslov.DnsSafeHost,
             Port = naslov.IsDefaultPort ? PrivzetaVrataBaze : naslov.Port,
             Database = Uri.UnescapeDataString(baza),
             Username = Uri.UnescapeDataString(prijava[0]),
