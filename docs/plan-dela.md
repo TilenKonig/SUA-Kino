@@ -1,8 +1,5 @@
-# Plan dela
 
-Monorepo z enim `docker-compose.yml`, ki zažene vse storitve in baze. Vsak član dela samo v svojih mapah, spremembe gredo prek vej in pull requestov.
-
-## Kaj rabimo (skupno)
+## Skupno
 
 - Repozitorij z `.gitignore` za .NET, Node in Angular
 - Postgres v Dockerju in `init.sql` s 7 bazami (že pripravljeno)
@@ -15,21 +12,19 @@ Monorepo z enim `docker-compose.yml`, ki zažene vse storitve in baze. Vsak čla
 - Podatki so JSON v camelCase s slovenskimi imeni polj (npr. `filmId`, `uporabnikId`), datumi so ISO 8601 v UTC.
 - JWT izda Uporabniki. Vsebina: `sub`, `name`, `vloga`, `iat`, `exp`.
 - Naslove drugih storitev beremo iz `<NAME>_URL` (npr. `MOVIES_URL`).
-- Dokler storitev ni dokončana, jo klicatelj kliče z navideznimi odgovori po pogodbi.
 
-## Faza 0: dogovori (vsi, 1 dan)
+## Faza 0:
 
-- [ ] Ustvariti repozitorij, `.gitignore` za .NET, Node in Angular
 - [ ] Potrditi pogodbe API (JSON oblike in kode napak)
 - [ ] Določiti porte, imena okoljskih spremenljivk in skupno skrivnost za JWT
-- [ ] Napisati `init.sql` in `docker-compose.yml` s Postgresom (Marcel)
+- [ ] Napisati `init.sql` in `docker-compose.yml` s Postgresom
 
 ## Faza 1: samostojne storitve (brez klicev med njimi)
 
-- [ ] Tilen: Ocene (CRUD) in ogrodje Frontend API z navideznimi odgovori
+- [ ] Tilen: Ocene (CRUD) in ogrodje Frontend API 
 - [ ] Blaž: Uporabniki (registracija, prijava, JWT) in Obvestila
 - [ ] Klemen: Filmi in Seznam ogledov
-- [ ] Marcel: dvorane, Projekcije in Vstopnice (nakup brez klica na Projekcije)
+- [ ] Marcel: dvorane, Projekcije in Vstopnice (nakup brez klica na Projekcije, bomo to pol na konc)
 - [ ] Vsaka storitev ima Swagger/OpenAPI in `Dockerfile`
 
 ## Faza 2: klici med storitvami
@@ -41,11 +36,10 @@ Monorepo z enim `docker-compose.yml`, ki zažene vse storitve in baze. Vsak čla
 ## Faza 3: Frontend API in Angular
 
 - [ ] Tilen: preverjanje JWT in posredovanje glave `Authorization`
-- [ ] Tilen: združevalni endpointi (`/api/filmi/{id}`, `/api/projekcije/{id}/sedezi`, `/api/moje-vstopnice`)
+- [ ] Tilen: povezat skupi vse endpointe (`/api/filmi/{id}`, `/api/projekcije/{id}/sedezi`, `/api/moje-vstopnice`)
 - [ ] Tilen: Angular: prijava, seznam filmov, podrobnosti, izbira sedeža, moje vstopnice
 
 ## Faza 4: zaključek
 
-- [ ] Celoten sistem se zagna z `docker compose up`
-- [ ] Preizkus hkratnega nakupa istega sedeža (en uspe, drugi dobi `409`)
-- [ ] README s shemo in navodili za zagon, besedilo za oddajo
+- [ ] Celoten sistem dela z `docker compose up`
+- [ ] README 
