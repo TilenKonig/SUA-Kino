@@ -34,4 +34,11 @@ public class UporabnikRepozitorij(UporabnikiDbContext baza) : IUporabnikRepozito
             .AsNoTracking()
             .SingleOrDefaultAsync(u => u.Email == email, prekinitev);
     }
+
+    public Task<Uporabnik?> NajdiPoIdAsync(int id, CancellationToken prekinitev)
+    {
+        return baza.Uporabniki
+            .AsNoTracking()
+            .SingleOrDefaultAsync(u => u.Id == id, prekinitev);
+    }
 }

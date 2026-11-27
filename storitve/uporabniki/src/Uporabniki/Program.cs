@@ -20,6 +20,7 @@ builder.Services.AddSingleton<IPasswordHasher<Uporabnik>, PasswordHasher<Uporabn
 builder.Services.AddSingleton<IIzdajateljZetonov, IzdajateljZetonov>();
 builder.Services.AddScoped<IUporabnikRepozitorij, UporabnikRepozitorij>();
 builder.Services.AddScoped<IUporabnikServis, UporabnikServis>();
+builder.Services.DodajPreverjanjeZetonov(nastavitve);
 
 // Napake validacije uporabljajo ista imena polj kot JSON
 builder.Services.AddControllers(moznosti =>
@@ -35,10 +36,18 @@ await using (var obseg = app.Services.CreateAsyncScope())
 {
     var baza = obseg.ServiceProvider.GetRequiredService<UporabnikiDbContext>();
     await baza.Database.MigrateAsync();
+
+    if (nastavitve.Admin is not null)
+    {
+        var servis = obseg.ServiceProvider.GetRequiredService<IUporabnikServis>();
+        await servis.ZagotoviAdminaAsync(nastavitve.Admin, CancellationToken.None);
+    }
 }
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapOpenApi();
 app.UseSwaggerUI(moznosti => moznosti.SwaggerEndpoint("/openapi/v1.json", "Uporabniki"));
