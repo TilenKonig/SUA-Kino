@@ -1,4 +1,11 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.EntityFrameworkCore;
 using Uporabniki.Config;
+using Uporabniki.Data;
+using Uporabniki.Models;
+using Uporabniki.Repositories;
+using Uporabniki.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,12 +13,27 @@ var builder = WebApplication.CreateBuilder(args);
 var nastavitve = Nastavitve.Preberi(builder.Configuration);
 
 builder.Services.AddSingleton(nastavitve);
-builder.Services.AddControllers();
+builder.Services.AddDbContext<UporabnikiDbContext>(moznosti => moznosti.UseNpgsql(nastavitve.PovezovalniNiz));
+
+builder.Services.AddSingleton<IPasswordHasher<Uporabnik>, PasswordHasher<Uporabnik>>();
+builder.Services.AddScoped<IUporabnikRepozitorij, UporabnikRepozitorij>();
+builder.Services.AddScoped<IUporabnikServis, UporabnikServis>();
+
+// Napake validacije uporabljajo ista imena polj kot JSON
+builder.Services.AddControllers(moznosti =>
+    moznosti.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Zadošča za eno instanco storitve
+await using (var obseg = app.Services.CreateAsyncScope())
+{
+    var baza = obseg.ServiceProvider.GetRequiredService<UporabnikiDbContext>();
+    await baza.Database.MigrateAsync();
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
