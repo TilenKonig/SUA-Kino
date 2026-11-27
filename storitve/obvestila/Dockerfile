@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS gradnja
+WORKDIR /src
+
+COPY src/Obvestila/Obvestila.csproj ./
+RUN dotnet restore
+
+COPY src/Obvestila/ ./
+RUN dotnet publish -c Release -o /app --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=gradnja /app ./
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Obvestila.dll"]

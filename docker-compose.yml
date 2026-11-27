@@ -47,5 +47,16 @@ services:
     ports:
       - "5001:8080"
 
+  obvestila:
+    build: ./storitve/obvestila
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/obvestila_db
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "5002:8080"
+
 volumes:
   pgdata:
