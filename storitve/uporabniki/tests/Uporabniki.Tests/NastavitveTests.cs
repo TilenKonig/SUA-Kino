@@ -47,12 +47,39 @@ public class NastavitveTests
         Assert.Throws<InvalidOperationException>(() => Preberi(databaseUrl, jwtSkrivnost));
     }
 
-    private static Nastavitve Preberi(string? databaseUrl, string? jwtSkrivnost)
+    [Theory]
+    [InlineData(null, null, false)]
+    [InlineData("", "", false)]
+    [InlineData("admin@primer.si", "dovolj-dolgo-geslo", true)]
+    public void Preberi_AdminJeNeobvezen(string? email, string? geslo, bool pricakovan)
+    {
+        var nastavitve = Preberi(VeljavenNaslov, VeljavnaSkrivnost, email, geslo);
+
+        Assert.Equal(pricakovan, nastavitve.Admin is not null);
+    }
+
+    [Theory]
+    [InlineData("admin@primer.si", null)]
+    [InlineData(null, "dovolj-dolgo-geslo")]
+    [InlineData("ni-email", "dovolj-dolgo-geslo")]
+    [InlineData("admin@primer.si", "kratko")]
+    public void Preberi_ZavrneNeveljavnegaAdmina(string? email, string? geslo)
+    {
+        Assert.Throws<InvalidOperationException>(() => Preberi(VeljavenNaslov, VeljavnaSkrivnost, email, geslo));
+    }
+
+    private static Nastavitve Preberi(
+        string? databaseUrl,
+        string? jwtSkrivnost,
+        string? adminEmail = null,
+        string? adminGeslo = null)
     {
         var vrednosti = new Dictionary<string, string?>
         {
             ["DATABASE_URL"] = databaseUrl,
-            ["JWT_SECRET"] = jwtSkrivnost
+            ["JWT_SECRET"] = jwtSkrivnost,
+            ["ADMIN_EMAIL"] = adminEmail,
+            ["ADMIN_PASSWORD"] = adminGeslo
         };
 
         var konfiguracija = new ConfigurationBuilder()
