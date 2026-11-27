@@ -1,5 +1,9 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Uporabniki.Dtos;
+using Uporabniki.Models;
 using Uporabniki.Services;
 
 namespace Uporabniki.Controllers;
@@ -39,5 +43,32 @@ public class UporabnikiController(IUporabnikServis uporabnikServis) : Controller
             return Problem(title: "Napačen email ali geslo.", statusCode: StatusCodes.Status401Unauthorized);
 
         return prijava;
+    }
+
+    [HttpGet("{id:int}")]
+    [Authorize]
+    [ProducesResponseType<UporabnikOdgovor>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<UporabnikOdgovor>> Najdi(int id, CancellationToken prekinitev)
+    {
+        // Preverimo pred branjem, da tujec ne izve, kateri ID-ji obstajajo
+        if (!SmeDostopati(id))
+            return Forbid();
+
+        var uporabnik = await uporabnikServis.NajdiAsync(id, prekinitev);
+
+        if (uporabnik is null)
+            return NotFound();
+
+        return uporabnik;
+    }
+
+    private bool SmeDostopati(int id)
+    {
+        var lastnik = User.HasClaim(JwtRegisteredClaimNames.Sub, id.ToString(CultureInfo.InvariantCulture));
+
+        return lastnik || User.IsInRole(Vloge.Admin);
     }
 }

@@ -9,19 +9,12 @@ namespace Uporabniki.Services;
 public class UporabnikServis(
     IUporabnikRepozitorij repozitorij,
     IPasswordHasher<Uporabnik> zgoscevalnikGesel,
-    IIzdajateljZetonov izdajateljZetonov) : IUporabnikServis
+    IIzdajateljZetonov izdajateljZetonov,
+    ILogger<UporabnikServis> dnevnik) : IUporabnikServis
 {
     public async Task<UporabnikOdgovor?> RegistrirajAsync(RegistracijaZahteva zahteva, CancellationToken prekinitev)
     {
-        var uporabnik = new Uporabnik
-        {
-            Ime = zahteva.Ime.Trim(),
-            Email = NormalizirajEmail(zahteva.Email),
-            Vloga = Vloge.Uporabnik,
-            Ustvarjen = DateTime.UtcNow
-        };
-
-        uporabnik.GesloHash = zgoscevalnikGesel.HashPassword(uporabnik, zahteva.Geslo);
+        var uporabnik = NovUporabnik(zahteva, Vloge.Uporabnik);
 
         if (!await repozitorij.PoskusiDodatiAsync(uporabnik, prekinitev))
             return null;
@@ -46,6 +39,47 @@ public class UporabnikServis(
             return null;
 
         return izdajateljZetonov.Izdaj(uporabnik);
+    }
+
+    public async Task<UporabnikOdgovor?> NajdiAsync(int id, CancellationToken prekinitev)
+    {
+        var uporabnik = await repozitorij.NajdiPoIdAsync(id, prekinitev);
+
+        if (uporabnik is null)
+            return null;
+
+        return VOdgovor(uporabnik);
+    }
+
+    public async Task ZagotoviAdminaAsync(RegistracijaZahteva zahteva, CancellationToken prekinitev)
+    {
+        var email = NormalizirajEmail(zahteva.Email);
+        var obstojeci = await repozitorij.NajdiPoEmailuAsync(email, prekinitev);
+
+        if (obstojeci is null)
+        {
+            await repozitorij.PoskusiDodatiAsync(NovUporabnik(zahteva, Vloge.Admin), prekinitev);
+            return;
+        }
+
+        // Obstoječega računa ne povišamo, ker ga je lahko registriral kdorkoli
+        if (obstojeci.Vloga != Vloge.Admin)
+            dnevnik.LogWarning("Admin ni ustvarjen, ker ADMIN_EMAIL že uporablja navaden uporabnik {Id}.", obstojeci.Id);
+    }
+
+    private Uporabnik NovUporabnik(RegistracijaZahteva zahteva, string vloga)
+    {
+        var uporabnik = new Uporabnik
+        {
+            Ime = zahteva.Ime.Trim(),
+            Email = NormalizirajEmail(zahteva.Email),
+            Vloga = vloga,
+            Ustvarjen = DateTime.UtcNow
+        };
+
+        uporabnik.GesloHash = zgoscevalnikGesel.HashPassword(uporabnik, zahteva.Geslo);
+
+        return uporabnik;
     }
 
     private static string NormalizirajEmail(string email)

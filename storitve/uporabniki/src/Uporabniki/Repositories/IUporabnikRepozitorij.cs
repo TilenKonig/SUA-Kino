@@ -8,4 +8,6 @@ public interface IUporabnikRepozitorij
     Task<bool> PoskusiDodatiAsync(Uporabnik uporabnik, CancellationToken prekinitev);
 
     Task<Uporabnik?> NajdiPoEmailuAsync(string email, CancellationToken prekinitev);
+
+    Task<Uporabnik?> NajdiPoIdAsync(int id, CancellationToken prekinitev);
 }

@@ -9,6 +9,9 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string JwtSkrivnost = "testna-skrivnost-dolga-vsaj-32-bajtov";
 
+    public const string AdminEmail = "skrbnik@primer.si";
+    public const string AdminGeslo = "skrbnisko-geslo-123";
+
     private const string Uporabnik = "kino";
     private const string Geslo = "geslo";
     private const string Baza = "uporabniki_db";
@@ -36,6 +39,8 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
 
         gostitelj.UseSetting("DATABASE_URL", naslovBaze);
         gostitelj.UseSetting("JWT_SECRET", JwtSkrivnost);
+        gostitelj.UseSetting("ADMIN_EMAIL", AdminEmail);
+        gostitelj.UseSetting("ADMIN_PASSWORD", AdminGeslo);
     }
 }
 

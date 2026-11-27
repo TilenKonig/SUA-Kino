@@ -28,7 +28,7 @@ public class IzdajateljZetonov(Nastavitve nastavitve) : IIzdajateljZetonov
             {
                 [JwtRegisteredClaimNames.Sub] = uporabnik.Id.ToString(CultureInfo.InvariantCulture),
                 [JwtRegisteredClaimNames.Name] = uporabnik.Ime,
-                ["vloga"] = uporabnik.Vloga
+                [Trditve.Vloga] = uporabnik.Vloga
             },
             IssuedAt = izdan,
             Expires = potece,
