@@ -1,9 +1,9 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Uporabniki.Tests;
 
-public class HealthTests(WebApplicationFactory<Program> tovarna) : IClassFixture<WebApplicationFactory<Program>>
+[Collection(TestnaZbirka.Ime)]
+public class HealthTests(TestnaAplikacija aplikacija)
 {
     [Theory]
     [InlineData("/health")]
@@ -11,13 +11,7 @@ public class HealthTests(WebApplicationFactory<Program> tovarna) : IClassFixture
     [InlineData("/swagger/index.html")]
     public async Task Pot_Vrne200(string pot)
     {
-        var odjemalec = tovarna
-            .WithWebHostBuilder(gostitelj =>
-            {
-                gostitelj.UseSetting("DATABASE_URL", "postgres://kino:geslo@localhost:5432/uporabniki_db");
-                gostitelj.UseSetting("JWT_SECRET", "testna-skrivnost-dolga-vsaj-32-bajtov");
-            })
-            .CreateClient();
+        var odjemalec = aplikacija.CreateClient();
 
         var odgovor = await odjemalec.GetAsync(pot);
 
