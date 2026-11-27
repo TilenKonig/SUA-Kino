@@ -12,7 +12,7 @@ public class ObvestiloServis(IObvestiloRepozitorij repozitorij) : IObvestiloServ
         {
             UporabnikId = uporabnikId,
             Sporocilo = sporocilo.Trim(),
-            Ustvarjeno = DateTime.UtcNow
+            Ustvarjeno = ZdajVMikrosekundah()
         };
 
         await repozitorij.DodajAsync(obvestilo, prekinitev);
@@ -28,6 +28,14 @@ public class ObvestiloServis(IObvestiloRepozitorij repozitorij) : IObvestiloServ
         var obvestila = await repozitorij.NajdiPoUporabnikuAsync(uporabnikId, prekinitev);
 
         return obvestila.Select(VOdgovor).ToList();
+    }
+
+    // Postgres hrani mikrosekunde, odgovor ob ustvarjanju mora biti enak kasnejšemu branju
+    private static DateTime ZdajVMikrosekundah()
+    {
+        var zdaj = DateTime.UtcNow;
+
+        return zdaj.AddTicks(-(zdaj.Ticks % TimeSpan.TicksPerMicrosecond));
     }
 
     private static ObvestiloOdgovor VOdgovor(Obvestilo obvestilo)

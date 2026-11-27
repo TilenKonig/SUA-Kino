@@ -34,6 +34,7 @@ public class ObvestilaTests(TestnaAplikacija aplikacija)
         Assert.NotNull(seznam);
         Assert.Equal(["Drugo", "Prvo"], seznam.Select(o => o.Sporocilo));
         Assert.All(seznam, o => Assert.Equal(DateTimeKind.Utc, o.Ustvarjeno.Kind));
+        Assert.Equal(await prvo.Content.ReadFromJsonAsync<ObvestiloOdgovor>(), seznam[1]);
     }
 
     [Fact]
