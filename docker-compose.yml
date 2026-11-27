@@ -1,0 +1,38 @@
+# Tule je template: Postgres je pripravljen, storitve doda vsak za sebe sam
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # ustvari baze samo ob prvem zagonu (prazen volume)
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+  # Primer bloka ene storitve (kopiraj, preimenuj, nastavi port in ime baze):
+  # filmi:
+  #   build: ./storitve/filmi
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   environment:
+  #     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/filmi_db
+  #     JWT_SECRET: ${JWT_SECRET}
+  #   ports:
+  #     - "3001:3000"
+
+  # Storitve in baze:
+  #   ocene -> ocene_db | uporabniki -> uporabniki_db | obvestila -> obvestila_db
+  #   filmi -> filmi_db | seznam-ogledov -> seznam_ogledov_db
+  #   projekcije -> projekcije_db | vstopnice -> vstopnice_db
+  #   frontend-api in frontend (Angular) baze nimata.
+
+volumes:
+  pgdata:
