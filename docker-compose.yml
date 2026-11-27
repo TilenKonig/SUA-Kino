@@ -12,7 +12,7 @@ services:
       # ustvari baze samo ob prvem zagonu (prazen volume)
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER}"]
       interval: 5s
       retries: 10
 
@@ -33,6 +33,17 @@ services:
   #   filmi -> filmi_db | seznam-ogledov -> seznam_ogledov_db
   #   projekcije -> projekcije_db | vstopnice -> vstopnice_db
   #   frontend-api in frontend (Angular) baze nimata.
+
+  uporabniki:
+    build: ./storitve/uporabniki
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/uporabniki_db
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "5001:8080"
 
 volumes:
   pgdata:
