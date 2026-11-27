@@ -27,7 +27,7 @@ builder.Services.AddControllers(moznosti =>
     moznosti.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(moznosti => moznosti.DodajOpisAvtorizacije());
 
 var app = builder.Build();
 
