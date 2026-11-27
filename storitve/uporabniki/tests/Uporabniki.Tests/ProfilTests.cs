@@ -70,7 +70,7 @@ public class ProfilTests(TestnaAplikacija aplikacija)
     [Theory]
     [InlineData("druga-skrivnost-dolga-vsaj-32-bajtov", SecurityAlgorithms.HmacSha256, 60)]
     [InlineData(TestnaAplikacija.JwtSkrivnost, SecurityAlgorithms.HmacSha256, -60)]
-    [InlineData(TestnaAplikacija.JwtSkrivnost + TestnaAplikacija.JwtSkrivnost, SecurityAlgorithms.HmacSha512, 60)]
+    [InlineData(TestnaAplikacija.JwtSkrivnost, SecurityAlgorithms.HmacSha512, 60)]
     [InlineData(TestnaAplikacija.JwtSkrivnost, SecurityAlgorithms.HmacSha256, null)]
     public async Task Profil_NeveljavenZetonVrne401(string skrivnost, string algoritem, int? potekCezMinut)
     {
