@@ -23,4 +23,21 @@ public class UporabnikiController(IUporabnikServis uporabnikServis) : Controller
 
         return Created($"/uporabniki/{uporabnik.Id}", uporabnik);
     }
+
+    [HttpPost("prijava")]
+    [ResponseCache(NoStore = true)]
+    [ProducesResponseType<PrijavaOdgovor>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<PrijavaOdgovor>> Prijavi(
+        PrijavaZahteva zahteva,
+        CancellationToken prekinitev)
+    {
+        var prijava = await uporabnikServis.PrijaviAsync(zahteva, prekinitev);
+
+        if (prijava is null)
+            return Problem(title: "Napačen email ali geslo.", statusCode: StatusCodes.Status401Unauthorized);
+
+        return prijava;
+    }
 }
