@@ -85,14 +85,17 @@ public class RegistracijaTests(TestnaAplikacija aplikacija)
     }
 
     [Fact]
-    public async Task Registracija_NapakeUporabljajoImenaPoljIzZahteve()
+    public async Task Registracija_VrneSporocilaPoImenihPoljIzZahteve()
     {
-        var odgovor = await _odjemalec.PostAsJsonAsync(Pot, new { ime = "", email = "ni-email", geslo = "kratko" });
+        var odgovor = await _odjemalec.PostAsJsonAsync(Pot, new { email = "ni-email", geslo = "kratko" });
 
         var napake = await odgovor.Content.ReadFromJsonAsync<ValidationProblemDetails>();
 
         Assert.NotNull(napake);
         Assert.Equal(["email", "geslo", "ime"], napake.Errors.Keys.Order());
+        Assert.Equal(["Vnesite ime."], napake.Errors["ime"]);
+        Assert.Equal(["Email ni veljaven."], napake.Errors["email"]);
+        Assert.Equal(["Geslo mora imeti od 8 do 128 znakov."], napake.Errors["geslo"]);
     }
 
     private static RegistracijaZahteva Zahteva(string ime, string email)
