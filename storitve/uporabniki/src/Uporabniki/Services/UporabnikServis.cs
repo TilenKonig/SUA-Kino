@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Uporabniki.Auth;
 using Uporabniki.Dtos;
 using Uporabniki.Models;
 using Uporabniki.Repositories;
@@ -7,7 +8,8 @@ namespace Uporabniki.Services;
 
 public class UporabnikServis(
     IUporabnikRepozitorij repozitorij,
-    IPasswordHasher<Uporabnik> zgoscevalnikGesel) : IUporabnikServis
+    IPasswordHasher<Uporabnik> zgoscevalnikGesel,
+    IIzdajateljZetonov izdajateljZetonov) : IUporabnikServis
 {
     public async Task<UporabnikOdgovor?> RegistrirajAsync(RegistracijaZahteva zahteva, CancellationToken prekinitev)
     {
@@ -25,6 +27,25 @@ public class UporabnikServis(
             return null;
 
         return VOdgovor(uporabnik);
+    }
+
+    public async Task<PrijavaOdgovor?> PrijaviAsync(PrijavaZahteva zahteva, CancellationToken prekinitev)
+    {
+        var uporabnik = await repozitorij.NajdiPoEmailuAsync(NormalizirajEmail(zahteva.Email), prekinitev);
+
+        if (uporabnik is null)
+        {
+            // Enako zahtevno delo, da čas odgovora ne razkrije, ali email obstaja
+            zgoscevalnikGesel.HashPassword(null!, zahteva.Geslo);
+            return null;
+        }
+
+        var preverjanje = zgoscevalnikGesel.VerifyHashedPassword(uporabnik, uporabnik.GesloHash, zahteva.Geslo);
+
+        if (preverjanje == PasswordVerificationResult.Failed)
+            return null;
+
+        return izdajateljZetonov.Izdaj(uporabnik);
     }
 
     private static string NormalizirajEmail(string email)

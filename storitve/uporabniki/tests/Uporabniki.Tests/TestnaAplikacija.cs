@@ -7,6 +7,8 @@ namespace Uporabniki.Tests;
 /// <summary>Storitev, povezana na začasen Postgres v Dockerju.</summary>
 public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string JwtSkrivnost = "testna-skrivnost-dolga-vsaj-32-bajtov";
+
     private const string Uporabnik = "kino";
     private const string Geslo = "geslo";
     private const string Baza = "uporabniki_db";
@@ -33,7 +35,7 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
         var naslovBaze = $"postgres://{Uporabnik}:{Geslo}@{_postgres.Hostname}:{_postgres.GetMappedPublicPort(5432)}/{Baza}";
 
         gostitelj.UseSetting("DATABASE_URL", naslovBaze);
-        gostitelj.UseSetting("JWT_SECRET", "testna-skrivnost-dolga-vsaj-32-bajtov");
+        gostitelj.UseSetting("JWT_SECRET", JwtSkrivnost);
     }
 }
 

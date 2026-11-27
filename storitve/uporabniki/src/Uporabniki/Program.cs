@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Uporabniki.Auth;
 using Uporabniki.Config;
 using Uporabniki.Data;
 using Uporabniki.Models;
@@ -16,6 +17,7 @@ builder.Services.AddSingleton(nastavitve);
 builder.Services.AddDbContext<UporabnikiDbContext>(moznosti => moznosti.UseNpgsql(nastavitve.PovezovalniNiz));
 
 builder.Services.AddSingleton<IPasswordHasher<Uporabnik>, PasswordHasher<Uporabnik>>();
+builder.Services.AddSingleton<IIzdajateljZetonov, IzdajateljZetonov>();
 builder.Services.AddScoped<IUporabnikRepozitorij, UporabnikRepozitorij>();
 builder.Services.AddScoped<IUporabnikServis, UporabnikServis>();
 
