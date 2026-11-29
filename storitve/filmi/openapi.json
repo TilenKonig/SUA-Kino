@@ -1,0 +1,385 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Filmi API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "/" }
+  ],
+  "tags": [
+    { "name": "Filmi" },
+    { "name": "Žanri" },
+    { "name": "Storitev" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Storitev"],
+        "summary": "Preveri delovanje storitve",
+        "operationId": "preveriZdravje",
+        "responses": {
+          "200": {
+            "description": "Storitev deluje",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/filmi": {
+      "get": {
+        "tags": ["Filmi"],
+        "summary": "Vrne seznam filmov",
+        "operationId": "pridobiFilme",
+        "responses": {
+          "200": {
+            "description": "Seznam filmov",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Film" }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "post": {
+        "tags": ["Filmi"],
+        "summary": "Doda film",
+        "operationId": "dodajFilm",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "$ref": "#/components/requestBodies/VnosFilma" },
+        "responses": {
+          "201": {
+            "description": "Film je bil ustvarjen",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Film" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      }
+    },
+    "/filmi/{id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/FilmId" }
+      ],
+      "get": {
+        "tags": ["Filmi"],
+        "summary": "Vrne film po ID-ju",
+        "operationId": "pridobiFilm",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Film" },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "404": { "$ref": "#/components/responses/FilmNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "put": {
+        "tags": ["Filmi"],
+        "summary": "Posodobi film in njegove žanre",
+        "description": "Zamenja vse podatke filma. Če izpustiš zanrIds, se povezave z žanri odstranijo.",
+        "operationId": "posodobiFilm",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "$ref": "#/components/requestBodies/VnosFilma" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Film" },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/FilmNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "delete": {
+        "tags": ["Filmi"],
+        "summary": "Izbriše film",
+        "operationId": "izbrisiFilm",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Film je bil izbrisan" },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/FilmNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      }
+    },
+    "/zanri": {
+      "get": {
+        "tags": ["Žanri"],
+        "summary": "Vrne seznam žanrov",
+        "operationId": "pridobiZanre",
+        "responses": {
+          "200": {
+            "description": "Seznam žanrov",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Zanr" }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "post": {
+        "tags": ["Žanri"],
+        "summary": "Doda žanr",
+        "operationId": "dodajZanr",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "$ref": "#/components/requestBodies/VnosZanra" },
+        "responses": {
+          "201": {
+            "description": "Žanr je bil ustvarjen",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Zanr" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "409": { "$ref": "#/components/responses/ZanrZeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      }
+    },
+    "/zanri/{id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/ZanrId" }
+      ],
+      "put": {
+        "tags": ["Žanri"],
+        "summary": "Posodobi ime žanra",
+        "operationId": "posodobiZanr",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "$ref": "#/components/requestBodies/VnosZanra" },
+        "responses": {
+          "200": {
+            "description": "Posodobljen žanr",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Zanr" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/ZanrNeObstaja" },
+          "409": { "$ref": "#/components/responses/ZanrZeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "delete": {
+        "tags": ["Žanri"],
+        "summary": "Izbriše žanr",
+        "description": "Odstrani žanr in njegove povezave s filmi.",
+        "operationId": "izbrisiZanr",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Žanr je bil izbrisan" },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/ZanrNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT HS256, ki ga izda storitev Uporabniki ob prijavi."
+      }
+    },
+    "parameters": {
+      "FilmId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "ID filma",
+        "schema": { "$ref": "#/components/schemas/Id" }
+      },
+      "ZanrId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "ID žanra",
+        "schema": { "$ref": "#/components/schemas/Id" }
+      }
+    },
+    "requestBodies": {
+      "VnosFilma": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/VnosFilma" },
+            "example": {
+              "naslov": "Matrica",
+              "opis": "Programer odkrije skrivnost sveta.",
+              "trajanjeMinut": 136,
+              "zanrIds": [1]
+            }
+          }
+        }
+      },
+      "VnosZanra": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/VnosZanra" },
+            "example": { "ime": "Znanstvena fantastika" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "example": 1
+      },
+      "VnosFilma": {
+        "type": "object",
+        "required": ["naslov", "opis", "trajanjeMinut"],
+        "properties": {
+          "naslov": { "type": "string", "pattern": "\\S" },
+          "opis": { "type": "string" },
+          "trajanjeMinut": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 136
+          },
+          "zanrIds": {
+            "type": "array",
+            "description": "ID-ji obstoječih žanrov. Če polje izpustiš, se uporabi prazen seznam.",
+            "items": { "$ref": "#/components/schemas/Id" },
+            "default": []
+          }
+        }
+      },
+      "Film": {
+        "allOf": [
+          { "$ref": "#/components/schemas/VnosFilma" },
+          {
+            "type": "object",
+            "required": ["id", "zanrIds"],
+            "properties": {
+              "id": { "$ref": "#/components/schemas/Id" }
+            }
+          }
+        ]
+      },
+      "VnosZanra": {
+        "type": "object",
+        "required": ["ime"],
+        "properties": {
+          "ime": { "type": "string", "pattern": "\\S", "example": "Komedija" }
+        }
+      },
+      "Zanr": {
+        "allOf": [
+          { "$ref": "#/components/schemas/VnosZanra" },
+          {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "$ref": "#/components/schemas/Id" }
+            }
+          }
+        ]
+      },
+      "Napaka": {
+        "type": "object",
+        "required": ["napaka"],
+        "properties": {
+          "napaka": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "Film": {
+        "description": "Podatki o filmu",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Film" }
+          }
+        }
+      },
+      "NeveljavnaZahteva": {
+        "description": "Neveljaven ID ali podatki v zahtevi. Pri vnosu filma je lahko vzrok tudi neobstoječ žanr.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "NeveljavenZeton": {
+        "description": "Dostopni žeton manjka, je neveljaven ali je potekel.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "FilmNeObstaja": {
+        "description": "Film s tem ID-jem ne obstaja.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "ZanrNeObstaja": {
+        "description": "Žanr s tem ID-jem ne obstaja.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "ZanrZeObstaja": {
+        "description": "Žanr s tem imenom že obstaja.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "NapakaStreznika": {
+        "description": "Pri obdelavi zahteve je prišlo do napake.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      }
+    }
+  }
+}
