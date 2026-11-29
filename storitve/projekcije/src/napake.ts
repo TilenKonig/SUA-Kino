@@ -1,0 +1,32 @@
+import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
+
+export function posljiNapako(reply: FastifyReply, status: number, napaka: string, sporocilo: string) {
+  return reply.code(status).send({ napaka, sporocilo });
+}
+
+export function obravnavaNapak(error: FastifyError, request: FastifyRequest, reply: FastifyReply) {
+  
+  if (error.validation) {
+    return posljiNapako(reply, 400, 'NEVELJAVNA_ZAHTEVA', error.message);
+  }
+  
+  if (error.code === '23505') {
+    return posljiNapako(reply, 409, 'ZE_OBSTAJA', 'Zapis s temi podatki že obstaja.');
+  }
+  if (error.code === '23503') {
+    return posljiNapako(reply, 409, 'V_UPORABI', 'Zapis je povezan z drugimi podatki.');
+  }
+  if (error.code === '23514') {
+    return posljiNapako(reply, 400, 'NEVELJAVNA_ZAHTEVA', 'Podatki niso veljavni.');
+  }
+  
+  if (error.statusCode && error.statusCode < 500) {
+    return posljiNapako(reply, error.statusCode, 'NEVELJAVNA_ZAHTEVA', error.message);
+  }
+  request.log.error(error);
+  return posljiNapako(reply, 500, 'NAPAKA_STREZNIKA', 'Prišlo je do nepričakovane napake.');
+}
+
+export function niNajdeno(request: FastifyRequest, reply: FastifyReply) {
+  return posljiNapako(reply, 404, 'NI_NAJDENO', `Pot ${request.method} ${request.url} ne obstaja.`);
+}
