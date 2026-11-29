@@ -30,6 +30,9 @@ namespace Obvestila.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Prebrano")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Sporocilo")
                         .IsRequired()
                         .HasMaxLength(500)
