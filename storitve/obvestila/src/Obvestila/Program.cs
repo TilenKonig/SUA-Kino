@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 var nastavitve = Nastavitve.Preberi(builder.Configuration);
 
 builder.Services.AddSingleton(nastavitve);
-builder.Services.AddDbContext<ObvestilaDbContext>(moznosti => moznosti.UseNpgsql(nastavitve.PovezovalniNiz));
+builder.Services.AddDbContextPool<ObvestilaDbContext>(moznosti => moznosti.UseNpgsql(nastavitve.PovezovalniNiz));
 
 builder.Services.AddScoped<IObvestiloRepozitorij, ObvestiloRepozitorij>();
 builder.Services.AddScoped<IObvestiloServis, ObvestiloServis>();
