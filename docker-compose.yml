@@ -58,5 +58,17 @@ services:
     ports:
       - "5002:8080"
 
+  filmi:
+    build: ./storitve/filmi
+    environment:
+      PORT: "3000"
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/filmi_db"
+      JWT_SECRET: "${JWT_SECRET}"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:
