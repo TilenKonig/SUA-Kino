@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Uporabniki.Auth;
+using Uporabniki.Clients;
 using Uporabniki.Dtos;
 using Uporabniki.Models;
 using Uporabniki.Repositories;
@@ -10,6 +11,7 @@ public class UporabnikServis(
     IUporabnikRepozitorij repozitorij,
     IPasswordHasher<Uporabnik> zgoscevalnikGesel,
     IIzdajateljZetonov izdajateljZetonov,
+    IObvestilaOdjemalec obvestila,
     ILogger<UporabnikServis> dnevnik) : IUporabnikServis
 {
     public async Task<UporabnikOdgovor?> RegistrirajAsync(RegistracijaZahteva zahteva, CancellationToken prekinitev)
@@ -49,6 +51,80 @@ public class UporabnikServis(
             return null;
 
         return VOdgovor(uporabnik);
+    }
+
+    public async Task<IReadOnlyList<UporabnikOdgovor>> NajdiStranAsync(
+        int stran,
+        int velikost,
+        CancellationToken prekinitev)
+    {
+        var preskoci = (stran - 1) * velikost;
+        var uporabniki = await repozitorij.NajdiStranAsync(preskoci, velikost, prekinitev);
+
+        return uporabniki.Select(VOdgovor).ToList();
+    }
+
+    public async Task<(IzidSpremembe Izid, UporabnikOdgovor? Uporabnik)> PosodobiProfilAsync(
+        int id,
+        ProfilZahteva zahteva,
+        CancellationToken prekinitev)
+    {
+        var ime = zahteva.Ime.Trim();
+        var email = NormalizirajEmail(zahteva.Email);
+        var izid = await repozitorij.PosodobiProfilAsync(id, ime, email, prekinitev);
+
+        if (izid != IzidSpremembe.Uspeh)
+            return (izid, null);
+
+        var uporabnik = await NajdiAsync(id, prekinitev);
+
+        if (uporabnik is null)
+            return (IzidSpremembe.NeObstaja, null);
+
+        return (IzidSpremembe.Uspeh, uporabnik);
+    }
+
+    public async Task<IzidMenjaveGesla> SpremeniGesloAsync(
+        int id,
+        GesloZahteva zahteva,
+        CancellationToken prekinitev)
+    {
+        var uporabnik = await repozitorij.NajdiPoIdAsync(id, prekinitev);
+
+        if (uporabnik is null)
+            return IzidMenjaveGesla.NeObstaja;
+
+        var preverjanje = zgoscevalnikGesel.VerifyHashedPassword(uporabnik, uporabnik.GesloHash, zahteva.StaroGeslo);
+
+        if (preverjanje == PasswordVerificationResult.Failed)
+            return IzidMenjaveGesla.NapacnoGeslo;
+
+        var gesloHash = zgoscevalnikGesel.HashPassword(uporabnik, zahteva.NovoGeslo);
+
+        if (!await repozitorij.PosodobiGesloAsync(id, gesloHash, prekinitev))
+            return IzidMenjaveGesla.NeObstaja;
+
+        return IzidMenjaveGesla.Uspeh;
+    }
+
+    public async Task<IzidIzbrisa> IzbrisiAsync(int id, string avtorizacija, CancellationToken prekinitev)
+    {
+        if (await repozitorij.NajdiPoIdAsync(id, prekinitev) is null)
+            return IzidIzbrisa.NeObstaja;
+
+        return await IzbrisiVecAsync([id], avtorizacija, prekinitev);
+    }
+
+    public async Task<IzidIzbrisa> IzbrisiVecAsync(int[] idji, string avtorizacija, CancellationToken prekinitev)
+    {
+        // Najprej obvestila: ob napaki uporabnik ostane in izbris se lahko ponovi
+        if (!await obvestila.PoskusiIzbrisatiAsync(idji, avtorizacija, prekinitev))
+            return IzidIzbrisa.ObvestilaNedosegljiva;
+
+        // Obvestil ni več, zato izbris dokončamo tudi, če odjemalec medtem prekine zahtevo
+        await repozitorij.IzbrisiAsync(idji, CancellationToken.None);
+
+        return IzidIzbrisa.Uspeh;
     }
 
     public async Task ZagotoviAdminaAsync(RegistracijaZahteva zahteva, CancellationToken prekinitev)

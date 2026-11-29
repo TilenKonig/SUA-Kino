@@ -39,11 +39,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      obvestila:
+        condition: service_started
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/uporabniki_db
       JWT_SECRET: ${JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      NOTIFICATIONS_URL: http://obvestila:8080
     ports:
       - "5001:8080"
 
