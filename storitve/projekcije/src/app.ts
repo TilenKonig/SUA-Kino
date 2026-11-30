@@ -4,6 +4,7 @@ import swaggerUi from '@fastify/swagger-ui';
 import { pool } from './db/pool';
 import { obravnavaNapak, niNajdeno } from './napake';
 import dvoraneRoutes from './routes/dvorane';
+import projekcijeRoutes from './routes/projekcije';
 
 export async function zgradiAplikacijo() {
   const app = Fastify({ logger: true });
@@ -29,6 +30,7 @@ export async function zgradiAplikacijo() {
   app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
 
   await app.register(dvoraneRoutes);
+  await app.register(projekcijeRoutes);
 
   app.addHook('onClose', async () => {
     await pool.end();

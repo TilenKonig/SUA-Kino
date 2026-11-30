@@ -13,7 +13,16 @@ export function obravnavaNapak(error: FastifyError, request: FastifyRequest, rep
   if (error.code === '23505') {
     return posljiNapako(reply, 409, 'ZE_OBSTAJA', 'Zapis s temi podatki že obstaja.');
   }
+  if (error.code === '23P01') {
+    return posljiNapako(reply, 409, 'TERMIN_ZASEDEN', 'V dvorani je v tem času že druga projekcija.');
+  }
   if (error.code === '23503') {
+    const podrobnosti = (error as { detail?: string }).detail ?? '';
+
+    if (podrobnosti.includes('is not present')) {
+      return posljiNapako(reply, 404, 'NI_NAJDENO', 'Povezan zapis (dvorana) ne obstaja.');
+    }
+    
     return posljiNapako(reply, 409, 'V_UPORABI', 'Zapis je povezan z drugimi podatki.');
   }
   if (error.code === '23514') {
