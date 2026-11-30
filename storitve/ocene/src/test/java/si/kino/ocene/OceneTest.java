@@ -1,5 +1,8 @@
 package si.kino.ocene;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -15,9 +18,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.server.ResponseStatusException;
+import si.kino.ocene.client.FilmClient;
 import si.kino.ocene.repository.OcenaRepository;
 
 // H2 v pomnilniku namesto Postgresa, žetoni podpisani kot v Uporabnikih
@@ -33,9 +40,14 @@ class OceneTest {
     @Autowired
     OcenaRepository repozitorij;
 
+    // namesto pravega klica na storitev Filmi
+    @MockitoBean
+    FilmClient filmClient;
+
     @BeforeEach
-    void pocisti() {
+    void pripravi() {
         repozitorij.deleteAll();
+        when(filmClient.filmObstaja(any(), any())).thenReturn(true);
     }
 
     // --- pomožne metode ---
@@ -114,6 +126,29 @@ class OceneTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.uporabnikId").value(1))
                 .andExpect(jsonPath("$.komentar").value("dober"));
+    }
+
+    @Test
+    void filmNeObstaja404() throws Exception {
+        when(filmClient.filmObstaja(eq(999L), any())).thenReturn(false);
+        mvc.perform(kot("1", post("/ocene")).content("{\"filmId\": 999, \"ocena\": 4}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.napaka").value("NI_NAJDENO"));
+    }
+
+    @Test
+    void filmiNedosegljivi503() throws Exception {
+        when(filmClient.filmObstaja(any(), any()))
+                .thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Storitev Filmi ni dosegljiva."));
+        mvc.perform(kot("1", post("/ocene")).content("{\"filmId\": 7, \"ocena\": 4}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.napaka").value("STORITEV_NEDOSEGLJIVA"));
+    }
+
+    @Test
+    void filmIdNiPozitiven400() throws Exception {
+        mvc.perform(kot("1", post("/ocene")).content("{\"filmId\": 0, \"ocena\": 4}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

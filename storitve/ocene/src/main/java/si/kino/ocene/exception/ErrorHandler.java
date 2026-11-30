@@ -18,7 +18,11 @@ public class ErrorHandler {
 
     @ExceptionHandler
     ResponseEntity<Napaka> status(ResponseStatusException e) {
-        var koda = e.getStatusCode() == HttpStatus.NOT_FOUND ? "NI_NAJDENO" : "PREPOVEDANO";
+        var koda = switch (e.getStatusCode().value()) {
+            case 404 -> "NI_NAJDENO";
+            case 503 -> "STORITEV_NEDOSEGLJIVA";
+            default -> "PREPOVEDANO";
+        };
         return ResponseEntity.status(e.getStatusCode()).body(new Napaka(koda, e.getReason()));
     }
 

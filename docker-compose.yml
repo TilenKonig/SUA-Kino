@@ -115,12 +115,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      filmi:
+        condition: service_started
     environment:
-      # Spring potrebuje JDBC obliko namesto postgres://
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ocene_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      FILMI_URL: http://filmi:3000
     ports:
       - "5005:8080"
 
