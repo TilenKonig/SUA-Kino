@@ -1,4 +1,4 @@
-package si.kino.ocene;
+package si.kino.ocene.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -10,12 +10,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
+import si.kino.ocene.dto.Napaka;
 
 // Vse napake v dogovorjeni obliki {"napaka": "KODA", "sporocilo": "opis"}
 @RestControllerAdvice
 public class ErrorHandler {
-
-    public record Napaka(String napaka, String sporocilo) {}
 
     @ExceptionHandler
     ResponseEntity<Napaka> status(ResponseStatusException e) {

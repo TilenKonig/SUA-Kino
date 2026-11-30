@@ -1,4 +1,4 @@
-package si.kino.ocene;
+package si.kino.ocene.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
