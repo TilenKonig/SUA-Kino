@@ -13,6 +13,9 @@ async function zagon() {
   if (!process.env.PROJEKCIJE_URL) {
     throw new Error('Manjka PROJEKCIJE_URL.');
   }
+  if (!process.env.OBVESTILA_URL) {
+    throw new Error('Manjka OBVESTILA_URL.');
+  }
 
   await pool.query(ustvariTabele);
 
