@@ -126,5 +126,20 @@ services:
     ports:
       - "5005:8080"
 
+  frontend-api:
+    build: ./frontend-api
+    depends_on: [uporabniki, obvestila, filmi, seznam-ogledov, projekcije, vstopnice, ocene]
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      UPORABNIKI_URL: http://uporabniki:8080
+      OBVESTILA_URL: http://obvestila:8080
+      FILMI_URL: http://filmi:3000
+      SEZNAM_OGLEDOV_URL: http://seznam-ogledov:3000
+      PROJEKCIJE_URL: http://projekcije:3000
+      VSTOPNICE_URL: http://vstopnice:3000
+      OCENE_URL: http://ocene:8080
+    ports:
+      - "5000:8080"
+
 volumes:
   pgdata:
