@@ -22,23 +22,23 @@ import tools.jackson.databind.JsonNode;
 @RequiredArgsConstructor
 public class ProfilController {
 
-    private final UporabnikiClient uporabniki;
+    private final UporabnikiClient uporabnikiClient;
 
     @GetMapping
     Uporabnik profil(@AuthenticationPrincipal Jwt jwt, @RequestHeader(AUTHORIZATION) String auth) {
-        return uporabniki.uporabnik(jwt.getSubject(), auth);
+        return uporabnikiClient.uporabnik(jwt.getSubject(), auth);
     }
 
     @PutMapping
     Uporabnik posodobi(@AuthenticationPrincipal Jwt jwt, @RequestHeader(AUTHORIZATION) String auth,
                        @RequestBody JsonNode zahteva) {
-        return uporabniki.posodobi(jwt.getSubject(), zahteva, auth);
+        return uporabnikiClient.posodobi(jwt.getSubject(), zahteva, auth);
     }
 
     @PutMapping("/geslo")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void spremeniGeslo(@AuthenticationPrincipal Jwt jwt, @RequestHeader(AUTHORIZATION) String auth,
                        @RequestBody JsonNode zahteva) {
-        uporabniki.spremeniGeslo(jwt.getSubject(), zahteva, auth);
+        uporabnikiClient.spremeniGeslo(jwt.getSubject(), zahteva, auth);
     }
 }
