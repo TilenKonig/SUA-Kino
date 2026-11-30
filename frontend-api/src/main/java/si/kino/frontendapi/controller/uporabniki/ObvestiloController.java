@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.uporabniki;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import si.kino.frontendapi.client.ObvestilaClient;
 import si.kino.frontendapi.dto.uporabniki.Obvestilo;
 
+@Tag(name = "Obvestila")
 @RestController
 @RequestMapping("/api/obvestila")
 @RequiredArgsConstructor

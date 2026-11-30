@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.filmi;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import si.kino.frontendapi.dto.filmi.Ocena;
 import tools.jackson.databind.JsonNode;
 
 // Lastništvo preverijo Ocene same
+@Tag(name = "Ocene")
 @RestController
 @RequestMapping("/api/ocene")
 @RequiredArgsConstructor

@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.admin;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import jakarta.validation.Valid;
@@ -34,6 +35,7 @@ import si.kino.frontendapi.service.AdminService;
 import tools.jackson.databind.JsonNode;
 
 // Samo vloga admin (pravilo /api/admin/** v SecurityConfig), storitve še enkrat preverijo vlogo same
+@Tag(name = "Admin")
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor

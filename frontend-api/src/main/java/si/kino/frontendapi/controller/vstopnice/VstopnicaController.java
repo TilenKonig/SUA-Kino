@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.vstopnice;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import si.kino.frontendapi.service.VstopnicaService;
 import tools.jackson.databind.JsonNode;
 
 // Lastništvo vstopnic preverijo Vstopnice same
+@Tag(name = "Vstopnice")
 @RestController
 @RequiredArgsConstructor
 public class VstopnicaController {
