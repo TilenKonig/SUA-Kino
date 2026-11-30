@@ -2,6 +2,7 @@ package si.kino.ocene.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import si.kino.ocene.dto.SpremembaOcene;
 import si.kino.ocene.model.Ocena;
 import si.kino.ocene.repository.OcenaRepository;
 
+@Tag(name = "Ocene")
 @RestController
 @RequiredArgsConstructor
 public class OcenaController {
