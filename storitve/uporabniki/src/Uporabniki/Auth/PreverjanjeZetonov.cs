@@ -22,6 +22,8 @@ public static class PreverjanjeZetonov
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                     ValidateIssuer = false,
                     ValidateAudience = false,
+                    // Privzetih 5 minut bi potečen žeton sprejemalo predolgo
+                    ClockSkew = TimeSpan.FromSeconds(30),
                     NameClaimType = JwtRegisteredClaimNames.Name,
                     RoleClaimType = Trditve.Vloga
                 };

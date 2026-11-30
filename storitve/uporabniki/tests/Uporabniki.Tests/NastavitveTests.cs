@@ -8,6 +8,7 @@ public class NastavitveTests
 {
     private const string VeljavenNaslov = "postgres://kino:geslo@localhost:5432/uporabniki_db";
     private const string VeljavnaSkrivnost = "testna-skrivnost-dolga-vsaj-32-bajtov";
+    private const string VeljavenNaslovObvestil = "http://obvestila:8080";
 
     [Fact]
     public void Preberi_PretvoriNaslovBazeVPovezovalniNiz()
@@ -68,18 +69,42 @@ public class NastavitveTests
         Assert.Throws<InvalidOperationException>(() => Preberi(VeljavenNaslov, VeljavnaSkrivnost, email, geslo));
     }
 
+    [Theory]
+    [InlineData("http://obvestila:8080", "http://obvestila:8080/")]
+    [InlineData("https://primer.si/api", "https://primer.si/api/")]
+    public void Preberi_NaslovObvestilDobiKoncnoPosevnico(string naslov, string pricakovan)
+    {
+        var nastavitve = Preberi(VeljavenNaslov, VeljavnaSkrivnost, naslovObvestil: naslov);
+
+        Assert.Equal(pricakovan, nastavitve.NaslovObvestil.ToString());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("obvestila")]
+    [InlineData("obvestila:8080")]
+    [InlineData("ftp://obvestila")]
+    public void Preberi_ZavrneNeveljavenNaslovObvestil(string? naslov)
+    {
+        Assert.Throws<InvalidOperationException>(
+            () => Preberi(VeljavenNaslov, VeljavnaSkrivnost, naslovObvestil: naslov));
+    }
+
     private static Nastavitve Preberi(
         string? databaseUrl,
         string? jwtSkrivnost,
         string? adminEmail = null,
-        string? adminGeslo = null)
+        string? adminGeslo = null,
+        string? naslovObvestil = VeljavenNaslovObvestil)
     {
         var vrednosti = new Dictionary<string, string?>
         {
             ["DATABASE_URL"] = databaseUrl,
             ["JWT_SECRET"] = jwtSkrivnost,
             ["ADMIN_EMAIL"] = adminEmail,
-            ["ADMIN_PASSWORD"] = adminGeslo
+            ["ADMIN_PASSWORD"] = adminGeslo,
+            ["NOTIFICATIONS_URL"] = naslovObvestil
         };
 
         var konfiguracija = new ConfigurationBuilder()

@@ -11,4 +11,6 @@ public class Obvestilo
     public required string Sporocilo { get; set; }
 
     public DateTime Ustvarjeno { get; set; }
+
+    public bool Prebrano { get; set; }
 }

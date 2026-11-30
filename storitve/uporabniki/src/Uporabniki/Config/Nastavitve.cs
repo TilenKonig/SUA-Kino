@@ -5,7 +5,11 @@ using Uporabniki.Dtos;
 
 namespace Uporabniki.Config;
 
-public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc, RegistracijaZahteva? Admin)
+public sealed record Nastavitve(
+    string PovezovalniNiz,
+    byte[] JwtKljuc,
+    RegistracijaZahteva? Admin,
+    Uri NaslovObvestil)
 {
     // HS256 zahteva vsaj 256-bitni ključ
     private const int NajmanjsaDolzinaKljuca = 32;
@@ -19,7 +23,23 @@ public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc, Registra
         if (jwtKljuc.Length < NajmanjsaDolzinaKljuca)
             throw new InvalidOperationException($"JWT_SECRET mora biti dolg vsaj {NajmanjsaDolzinaKljuca} bajtov.");
 
-        return new Nastavitve(povezovalniNiz, jwtKljuc, PreberiAdmina(konfiguracija));
+        var naslovObvestil = SestaviNaslovStoritve(konfiguracija, "NOTIFICATIONS_URL");
+
+        return new Nastavitve(povezovalniNiz, jwtKljuc, PreberiAdmina(konfiguracija), naslovObvestil);
+    }
+
+    private static Uri SestaviNaslovStoritve(IConfiguration konfiguracija, string ime)
+    {
+        var vrednost = PreberiObvezno(konfiguracija, ime);
+
+        // Brez končne poševnice bi relativne poti odrezale zadnji del naslova
+        if (!Uri.TryCreate(vrednost.TrimEnd('/') + "/", UriKind.Absolute, out var naslov)
+            || (naslov.Scheme != Uri.UriSchemeHttp && naslov.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new InvalidOperationException($"{ime} mora biti naslov oblike http://streznik:8080.");
+        }
+
+        return naslov;
     }
 
     // Admin ni obvezen, če pa je nastavljen, veljajo ista pravila kot pri registraciji
@@ -81,7 +101,9 @@ public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc, Registra
             Port = naslov.IsDefaultPort ? PrivzetaVrataBaze : naslov.Port,
             Database = Uri.UnescapeDataString(baza),
             Username = Uri.UnescapeDataString(prijava[0]),
-            Password = Uri.UnescapeDataString(prijava[1])
+            Password = Uri.UnescapeDataString(prijava[1]),
+            // Kerberosa ne uporabljamo, alpine slika pa zanj nima knjižnice
+            GssEncryptionMode = GssEncryptionMode.Disable
         };
 
         return graditelj.ConnectionString;

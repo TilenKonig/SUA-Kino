@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
+using Uporabniki.Clients;
 
 namespace Uporabniki.Tests;
 
@@ -23,6 +26,8 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
         .WithDatabase(Baza)
         .Build();
 
+    public LaznaObvestila Obvestila { get; } = new();
+
     public Task InitializeAsync()
     {
         return _postgres.StartAsync();
@@ -42,6 +47,11 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
         gostitelj.UseSetting("JWT_SECRET", JwtSkrivnost);
         gostitelj.UseSetting("ADMIN_EMAIL", AdminEmail);
         gostitelj.UseSetting("ADMIN_PASSWORD", AdminGeslo);
+        gostitelj.UseSetting("NOTIFICATIONS_URL", "http://obvestila.test");
+
+        gostitelj.ConfigureTestServices(storitve => storitve
+            .AddHttpClient<IObvestilaOdjemalec, ObvestilaOdjemalec>()
+            .ConfigurePrimaryHttpMessageHandler(() => Obvestila));
     }
 }
 
