@@ -19,8 +19,27 @@ public class ProjekcijeClient {
         rest = RestClients.create(url);
     }
 
+    public List<Projekcija> vseProjekcije(String auth) {
+        return rest.get()
+                .uri("/projekcije")
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
     public List<Projekcija> projekcije(Long filmId, String auth) {
-        return rest.get().uri("/projekcije?filmId={id}", filmId).header(AUTHORIZATION, auth)
-                .retrieve().body(new ParameterizedTypeReference<>() {});
+        return rest.get()
+                .uri("/projekcije?filmId={filmId}", filmId)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public Projekcija projekcija(Long id, String auth) {
+        return rest.get()
+                .uri("/projekcije/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(Projekcija.class);
     }
 }

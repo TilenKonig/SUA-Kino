@@ -16,9 +16,13 @@ import tools.jackson.databind.JsonNode;
 @Component
 public class OceneClient {
 
+    // ocena, kot jo vrne storitev Ocene
     public record OcenaStoritve(Long id, Long filmId, Long uporabnikId, Integer ocena, String komentar, Instant ustvarjena) {
+
+        // mojaOcena = ocena prijavljenega uporabnika (sub iz žetona)
         public Ocena toOcena(String sub) {
-            return new Ocena(id, filmId, uporabnikId, ocena, komentar, ustvarjena, uporabnikId.toString().equals(sub));
+            boolean mojaOcena = uporabnikId.toString().equals(sub);
+            return new Ocena(id, filmId, uporabnikId, ocena, komentar, ustvarjena, mojaOcena);
         }
     }
 
@@ -31,31 +35,54 @@ public class OceneClient {
     }
 
     public List<OcenaStoritve> ocene(Long filmId, String auth) {
-        return rest.get().uri("/ocene?filmId={id}", filmId).header(AUTHORIZATION, auth)
-                .retrieve().body(new ParameterizedTypeReference<>() {});
+        return rest.get()
+                .uri("/ocene?filmId={filmId}", filmId)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 
     public Povzetek povzetek(Long filmId, String auth) {
-        return rest.get().uri("/ocene/povzetek?filmId={id}", filmId).header(AUTHORIZATION, auth)
-                .retrieve().body(Povzetek.class);
+        return rest.get()
+                .uri("/ocene/povzetek?filmId={filmId}", filmId)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(Povzetek.class);
     }
 
     // Ocene sprejmejo 1–100 filmov naenkrat
     public List<Povzetek> povzetki(List<Long> filmIds, String auth) {
-        return rest.post().uri("/ocene/povzetki").header(AUTHORIZATION, auth).body(Map.of("filmIds", filmIds))
-                .retrieve().body(new ParameterizedTypeReference<>() {});
+        return rest.post()
+                .uri("/ocene/povzetki")
+                .header(AUTHORIZATION, auth)
+                .body(Map.of("filmIds", filmIds))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 
     public OcenaStoritve ustvari(JsonNode zahteva, String auth) {
-        return rest.post().uri("/ocene").header(AUTHORIZATION, auth).body(zahteva).retrieve().body(OcenaStoritve.class);
+        return rest.post()
+                .uri("/ocene")
+                .header(AUTHORIZATION, auth)
+                .body(zahteva)
+                .retrieve()
+                .body(OcenaStoritve.class);
     }
 
     public OcenaStoritve posodobi(Long id, JsonNode zahteva, String auth) {
-        return rest.put().uri("/ocene/{id}", id).header(AUTHORIZATION, auth).body(zahteva)
-                .retrieve().body(OcenaStoritve.class);
+        return rest.put()
+                .uri("/ocene/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .body(zahteva)
+                .retrieve()
+                .body(OcenaStoritve.class);
     }
 
     public void izbrisi(Long id, String auth) {
-        rest.delete().uri("/ocene/{id}", id).header(AUTHORIZATION, auth).retrieve().toBodilessEntity();
+        rest.delete()
+                .uri("/ocene/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .toBodilessEntity();
     }
 }

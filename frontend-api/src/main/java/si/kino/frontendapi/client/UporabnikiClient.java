@@ -20,24 +20,44 @@ public class UporabnikiClient {
     }
 
     public Uporabnik registracija(JsonNode zahteva) {
-        return rest.post().uri("/uporabniki/registracija").body(zahteva).retrieve().body(Uporabnik.class);
+        return rest.post()
+                .uri("/uporabniki/registracija")
+                .body(zahteva)
+                .retrieve()
+                .body(Uporabnik.class);
     }
 
     public Prijava prijava(JsonNode zahteva) {
-        return rest.post().uri("/uporabniki/prijava").body(zahteva).retrieve().body(Prijava.class);
+        return rest.post()
+                .uri("/uporabniki/prijava")
+                .body(zahteva)
+                .retrieve()
+                .body(Prijava.class);
     }
 
     public Uporabnik uporabnik(String id, String auth) {
-        return rest.get().uri("/uporabniki/{id}", id).header(AUTHORIZATION, auth).retrieve().body(Uporabnik.class);
+        return rest.get()
+                .uri("/uporabniki/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(Uporabnik.class);
     }
 
     public Uporabnik posodobi(String id, JsonNode zahteva, String auth) {
-        return rest.put().uri("/uporabniki/{id}", id).header(AUTHORIZATION, auth).body(zahteva)
-                .retrieve().body(Uporabnik.class);
+        return rest.put()
+                .uri("/uporabniki/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .body(zahteva)
+                .retrieve()
+                .body(Uporabnik.class);
     }
 
     public void spremeniGeslo(String id, JsonNode zahteva, String auth) {
-        rest.put().uri("/uporabniki/{id}/geslo", id).header(AUTHORIZATION, auth).body(zahteva)
-                .retrieve().toBodilessEntity();
+        rest.put()
+                .uri("/uporabniki/{id}/geslo", id)
+                .header(AUTHORIZATION, auth)
+                .body(zahteva)
+                .retrieve()
+                .toBodilessEntity();
     }
 }

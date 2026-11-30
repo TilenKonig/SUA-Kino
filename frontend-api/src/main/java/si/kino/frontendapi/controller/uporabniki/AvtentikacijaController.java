@@ -17,16 +17,16 @@ import tools.jackson.databind.JsonNode;
 @RequiredArgsConstructor
 public class AvtentikacijaController {
 
-    private final UporabnikiClient uporabniki;
+    private final UporabnikiClient uporabnikiClient;
 
     @PostMapping("/registracija")
     @ResponseStatus(HttpStatus.CREATED)
     Uporabnik registracija(@RequestBody JsonNode zahteva) {
-        return uporabniki.registracija(zahteva);
+        return uporabnikiClient.registracija(zahteva);
     }
 
     @PostMapping("/prijava")
     Prijava prijava(@RequestBody JsonNode zahteva) {
-        return uporabniki.prijava(zahteva);
+        return uporabnikiClient.prijava(zahteva);
     }
 }

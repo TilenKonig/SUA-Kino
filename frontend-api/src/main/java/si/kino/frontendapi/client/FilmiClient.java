@@ -2,6 +2,7 @@ package si.kino.frontendapi.client;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,9 +15,15 @@ import si.kino.frontendapi.dto.filmi.Zanr;
 @Component
 public class FilmiClient {
 
+    // film, kot ga vrne storitev Filmi (žanri samo kot id-ji)
     public record Film(Long id, String naslov, String opis, Integer trajanjeMinut, List<Long> zanrIds) {
+
         public List<String> zanri(Map<Long, String> imenaZanrov) {
-            return zanrIds.stream().map(imenaZanrov::get).toList();
+            List<String> zanri = new ArrayList<>();
+            for (Long zanrId : zanrIds) {
+                zanri.add(imenaZanrov.get(zanrId));
+            }
+            return zanri;
         }
     }
 
@@ -27,14 +34,26 @@ public class FilmiClient {
     }
 
     public List<Film> filmi(String auth) {
-        return rest.get().uri("/filmi").header(AUTHORIZATION, auth).retrieve().body(new ParameterizedTypeReference<>() {});
+        return rest.get()
+                .uri("/filmi")
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 
     public Film film(Long id, String auth) {
-        return rest.get().uri("/filmi/{id}", id).header(AUTHORIZATION, auth).retrieve().body(Film.class);
+        return rest.get()
+                .uri("/filmi/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(Film.class);
     }
 
     public List<Zanr> zanri(String auth) {
-        return rest.get().uri("/zanri").header(AUTHORIZATION, auth).retrieve().body(new ParameterizedTypeReference<>() {});
+        return rest.get()
+                .uri("/zanri")
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 }

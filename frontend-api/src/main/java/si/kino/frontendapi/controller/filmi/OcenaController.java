@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import si.kino.frontendapi.client.OceneClient;
+import si.kino.frontendapi.client.OceneClient.OcenaStoritve;
 import si.kino.frontendapi.dto.filmi.Ocena;
 import tools.jackson.databind.JsonNode;
 
@@ -25,23 +26,26 @@ import tools.jackson.databind.JsonNode;
 @RequiredArgsConstructor
 public class OcenaController {
 
-    private final OceneClient ocene;
+    private final OceneClient oceneClient;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    Ocena ustvari(@RequestBody JsonNode zahteva, @AuthenticationPrincipal Jwt jwt, @RequestHeader(AUTHORIZATION) String auth) {
-        return ocene.ustvari(zahteva, auth).toOcena(jwt.getSubject());
+    Ocena ustvari(@RequestBody JsonNode zahteva, @AuthenticationPrincipal Jwt jwt,
+                  @RequestHeader(AUTHORIZATION) String auth) {
+        OcenaStoritve ocena = oceneClient.ustvari(zahteva, auth);
+        return ocena.toOcena(jwt.getSubject());
     }
 
     @PutMapping("/{id}")
     Ocena posodobi(@PathVariable Long id, @RequestBody JsonNode zahteva, @AuthenticationPrincipal Jwt jwt,
                    @RequestHeader(AUTHORIZATION) String auth) {
-        return ocene.posodobi(id, zahteva, auth).toOcena(jwt.getSubject());
+        OcenaStoritve ocena = oceneClient.posodobi(id, zahteva, auth);
+        return ocena.toOcena(jwt.getSubject());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void izbrisi(@PathVariable Long id, @RequestHeader(AUTHORIZATION) String auth) {
-        ocene.izbrisi(id, auth);
+        oceneClient.izbrisi(id, auth);
     }
 }
