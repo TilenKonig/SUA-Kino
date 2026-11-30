@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.vstopnice;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import java.util.List;
@@ -14,6 +15,7 @@ import si.kino.frontendapi.dto.projekcije.Projekcija;
 import si.kino.frontendapi.dto.projekcije.SedeziProjekcije;
 import si.kino.frontendapi.service.VstopnicaService;
 
+@Tag(name = "Projekcije")
 @RestController
 @RequestMapping("/api/projekcije")
 @RequiredArgsConstructor

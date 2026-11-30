@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.filmi;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import si.kino.frontendapi.dto.filmi.FilmPodrobnosti;
 import si.kino.frontendapi.dto.filmi.Zanr;
 import si.kino.frontendapi.service.FilmService;
 
+@Tag(name = "Filmi")
 @RestController
 @RequiredArgsConstructor
 public class FilmController {

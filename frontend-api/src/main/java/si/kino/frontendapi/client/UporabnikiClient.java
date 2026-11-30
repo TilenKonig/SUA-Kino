@@ -5,6 +5,8 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import java.util.List;
+import org.springframework.core.ParameterizedTypeReference;
 import si.kino.frontendapi.config.RestClients;
 import si.kino.frontendapi.dto.uporabniki.Prijava;
 import si.kino.frontendapi.dto.uporabniki.Uporabnik;
@@ -59,5 +61,14 @@ public class UporabnikiClient {
                 .body(zahteva)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    // shortcut: vrne samo prvo stran (privzeta velikost Uporabnikov), ob veliko uporabnikih dodaj strani
+    public List<Uporabnik> vsiUporabniki(String auth) {
+        return rest.get()
+                .uri("/uporabniki")
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 }

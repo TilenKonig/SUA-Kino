@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.filmi;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import si.kino.frontendapi.dto.filmi.SeznamOgledovVnos;
 import si.kino.frontendapi.service.SeznamOgledovService;
 import tools.jackson.databind.JsonNode;
 
+@Tag(name = "Seznam ogledov")
 @RestController
 @RequestMapping("/api/seznam-ogledov")
 @RequiredArgsConstructor

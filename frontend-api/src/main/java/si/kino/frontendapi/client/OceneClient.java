@@ -85,4 +85,21 @@ public class OceneClient {
                 .retrieve()
                 .toBodilessEntity();
     }
+
+    public JsonNode nastaviSkrito(Long id, JsonNode zahteva, String auth) {
+        return rest.put()
+                .uri("/admin/ocene/{id}/skrita", id)
+                .header(AUTHORIZATION, auth)
+                .body(zahteva)
+                .retrieve()
+                .body(JsonNode.class);
+    }
+
+    public void izbrisiKotAdmin(Long id, String auth) {
+        rest.delete()
+                .uri("/admin/ocene/{id}", id)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .toBodilessEntity();
+    }
 }

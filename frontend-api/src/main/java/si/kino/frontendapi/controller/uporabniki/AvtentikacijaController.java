@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.uporabniki;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +13,7 @@ import si.kino.frontendapi.dto.uporabniki.Prijava;
 import si.kino.frontendapi.dto.uporabniki.Uporabnik;
 import tools.jackson.databind.JsonNode;
 
+@Tag(name = "Avtentikacija")
 @RestController
 @RequestMapping("/api/avtentikacija")
 @RequiredArgsConstructor

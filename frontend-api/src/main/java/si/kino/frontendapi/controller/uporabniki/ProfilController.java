@@ -1,5 +1,6 @@
 package si.kino.frontendapi.controller.uporabniki;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import si.kino.frontendapi.client.UporabnikiClient;
 import si.kino.frontendapi.dto.uporabniki.Uporabnik;
 import tools.jackson.databind.JsonNode;
 
+@Tag(name = "Profil")
 @RestController
 @RequestMapping("/api/profil")
 @RequiredArgsConstructor

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
 import si.kino.frontendapi.config.RestClients;
 import si.kino.frontendapi.dto.uporabniki.Obvestilo;
 
@@ -44,5 +45,14 @@ public class ObvestilaClient {
                 .header(AUTHORIZATION, auth)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    public List<Obvestilo> posljiSkupinsko(JsonNode zahteva, String auth) {
+        return rest.post()
+                .uri("/obvestila/skupinsko")
+                .header(AUTHORIZATION, auth)
+                .body(zahteva)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 }
