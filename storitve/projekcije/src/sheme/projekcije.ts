@@ -20,13 +20,11 @@ const vnosProjekcije = {
   type: 'object',
   properties: {
     filmId: { type: 'integer', minimum: 1 },
-    filmNaslov: { type: 'string', minLength: 1, maxLength: 200 },
-    trajanjeMinut: { type: 'integer', minimum: 1, maximum: 600 },
     dvoranaId: { type: 'integer', minimum: 1 },
     zacetek: { type: 'string', format: 'date-time', description: 'ISO 8601 z časovnim pasom, npr. 2026-12-05T18:00:00Z' },
     cena: { type: 'number', minimum: 0, maximum: 100 },
   },
-  required: ['filmId', 'filmNaslov', 'trajanjeMinut', 'dvoranaId', 'zacetek', 'cena'],
+  required: ['filmId', 'dvoranaId', 'zacetek', 'cena'],
   additionalProperties: false,
 };
 
@@ -58,7 +56,7 @@ export const ustvariProjekcijo = {
   ...skupno,
   summary: 'Ustvari projekcijo (admin)',
   body: vnosProjekcije,
-  response: { 201: projekcija, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka },
+  response: { 201: projekcija, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka, 503: napaka },
 };
 
 export const posodobiProjekcijo = {
@@ -66,7 +64,7 @@ export const posodobiProjekcijo = {
   summary: 'Posodobi projekcijo (admin)',
   params: idParam,
   body: vnosProjekcije,
-  response: { 200: projekcija, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka },
+  response: { 200: projekcija, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka, 503: napaka },
 };
 
 export const izbrisiProjekcijo = {
