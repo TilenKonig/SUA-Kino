@@ -109,6 +109,20 @@ services:
       JWT_SECRET: ${JWT_SECRET}
     ports:
       - "5004:3000"
-      
+
+  ocene:
+    build: ./storitve/ocene
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Spring potrebuje JDBC obliko namesto postgres://
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ocene_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "5005:8080"
+
 volumes:
   pgdata:
