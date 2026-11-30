@@ -5,6 +5,7 @@ import static org.springframework.http.HttpStatus.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import si.kino.ocene.dto.NovaOcena;
 import si.kino.ocene.dto.Povzetek;
+import si.kino.ocene.dto.PovzetekFilma;
+import si.kino.ocene.dto.ZahtevaPovzetkov;
 import si.kino.ocene.dto.VidnostOcene;
 import si.kino.ocene.dto.SpremembaOcene;
 import si.kino.ocene.model.Ocena;
@@ -37,6 +40,16 @@ public class OcenaController {
     @GetMapping("/ocene/povzetek")
     Povzetek povzetek(@RequestParam Long filmId) {
         return repozitorij.povzetek(filmId);
+    }
+
+    @PostMapping("/ocene/povzetki")
+    List<PovzetekFilma> povzetki(@Valid @RequestBody ZahtevaPovzetkov vnos) {
+        var najdeni = repozitorij.povzetki(vnos.filmIds()).stream()
+                .collect(Collectors.toMap(PovzetekFilma::filmId, p -> p));
+        // filmi brez ocen dobijo 0, da je v odgovoru vsak zahtevan film
+        return vnos.filmIds().stream().distinct()
+                .map(id -> najdeni.getOrDefault(id, new PovzetekFilma(id, 0.0, 0L)))
+                .toList();
     }
 
     @PostMapping("/ocene")
