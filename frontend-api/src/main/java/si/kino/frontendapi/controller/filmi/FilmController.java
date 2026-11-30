@@ -1,4 +1,4 @@
-package si.kino.frontendapi.controller;
+package si.kino.frontendapi.controller.filmi;
 
 import static java.util.stream.Collectors.toMap;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
@@ -21,10 +21,10 @@ import si.kino.frontendapi.client.OceneClient.Povzetek;
 import si.kino.frontendapi.client.ProjekcijeClient;
 import si.kino.frontendapi.client.SeznamOgledovClient;
 import si.kino.frontendapi.client.SeznamOgledovClient.Vnos;
-import si.kino.frontendapi.dto.FilmKartica;
-import si.kino.frontendapi.dto.FilmPodrobnosti;
-import si.kino.frontendapi.dto.Projekcija;
-import si.kino.frontendapi.dto.Zanr;
+import si.kino.frontendapi.dto.filmi.FilmKartica;
+import si.kino.frontendapi.dto.filmi.FilmPodrobnosti;
+import si.kino.frontendapi.dto.projekcije.Projekcija;
+import si.kino.frontendapi.dto.filmi.Zanr;
 
 @RestController
 @RequiredArgsConstructor

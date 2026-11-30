@@ -1,6 +1,7 @@
-package si.kino.frontendapi.dto;
+package si.kino.frontendapi.dto.filmi;
 
 import java.util.List;
+import si.kino.frontendapi.dto.projekcije.Projekcija;
 
 public record FilmPodrobnosti(Long id, String naslov, String opis, Integer trajanjeMinut, List<String> zanri,
                               Double povprecnaOcena, Long steviloOcen,

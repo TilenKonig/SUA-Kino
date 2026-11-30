@@ -1,4 +1,4 @@
-package si.kino.frontendapi.controller;
+package si.kino.frontendapi.controller.filmi;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import si.kino.frontendapi.client.OceneClient;
-import si.kino.frontendapi.dto.Ocena;
+import si.kino.frontendapi.dto.filmi.Ocena;
 import tools.jackson.databind.JsonNode;
 
 // Lastništvo preverijo Ocene same

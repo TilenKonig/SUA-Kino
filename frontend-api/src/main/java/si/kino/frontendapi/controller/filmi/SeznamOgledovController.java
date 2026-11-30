@@ -1,4 +1,4 @@
-package si.kino.frontendapi.controller;
+package si.kino.frontendapi.controller.filmi;
 
 import static java.util.stream.Collectors.toMap;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import si.kino.frontendapi.client.FilmiClient;
 import si.kino.frontendapi.client.FilmiClient.Film;
 import si.kino.frontendapi.client.SeznamOgledovClient;
-import si.kino.frontendapi.dto.SeznamOgledovVnos;
+import si.kino.frontendapi.dto.filmi.SeznamOgledovVnos;
 import tools.jackson.databind.JsonNode;
 
 @RestController

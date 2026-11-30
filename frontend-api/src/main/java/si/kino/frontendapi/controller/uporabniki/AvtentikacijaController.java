@@ -1,4 +1,4 @@
-package si.kino.frontendapi.controller;
+package si.kino.frontendapi.controller.uporabniki;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import si.kino.frontendapi.client.UporabnikiClient;
-import si.kino.frontendapi.dto.Prijava;
-import si.kino.frontendapi.dto.Uporabnik;
+import si.kino.frontendapi.dto.uporabniki.Prijava;
+import si.kino.frontendapi.dto.uporabniki.Uporabnik;
 import tools.jackson.databind.JsonNode;
 
 @RestController
