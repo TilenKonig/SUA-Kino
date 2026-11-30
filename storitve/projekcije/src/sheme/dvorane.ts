@@ -1,10 +1,6 @@
-const napaka = {
-  type: 'object',
-  properties: { napaka: { type: 'string' }, sporocilo: { type: 'string' } },
-  required: ['napaka', 'sporocilo'],
-};
+import { napaka, idParam } from './skupno';
 
-const dvorana = {
+export const dvorana = {
   type: 'object',
   properties: {
     id: { type: 'integer' },
@@ -24,12 +20,6 @@ const vnosDvorane = {
   },
   required: ['ime', 'vrste', 'sedezevVVrsti'],
   additionalProperties: false,
-};
-
-const idParam = {
-  type: 'object',
-  properties: { id: { type: 'integer', minimum: 1 } },
-  required: ['id'],
 };
 
 const skupno = { tags: ['Dvorane'], security: [{ bearerAuth: [] }] };
