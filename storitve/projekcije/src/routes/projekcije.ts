@@ -3,13 +3,12 @@ import { pool } from '../db/pool';
 import { preveriZeton, zahtevajVlogo } from '../auth/jwt';
 import { posljiNapako } from '../napake';
 import * as sheme from '../sheme/projekcije';
+import { pridobiFilm } from '../storitve/filmi';
 
 interface IdParams { id: number }
 interface Filtri { filmId?: number; dvoranaId?: number }
 interface VnosProjekcije {
   filmId: number;
-  filmNaslov: string;
-  trajanjeMinut: number;
   dvoranaId: number;
   zacetek: string;
   cena: number;
@@ -69,7 +68,11 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
     '/projekcije',
     { schema: sheme.ustvariProjekcijo, onRequest: samoAdmin },
     async (request, reply) => {
-      const { filmId, filmNaslov, trajanjeMinut, dvoranaId, zacetek, cena } = request.body;
+      const { filmId, dvoranaId, zacetek, cena } = request.body;
+
+      const film = await pridobiFilm(filmId, request.headers.authorization);
+      if (!film) return posljiNapako(reply, 404, 'NI_NAJDENO', 'Film ne obstaja.');
+
       const { rows } = await pool.query(
         `WITH nova AS (
            INSERT INTO projekcije (film_id, film_naslov, dvorana_id, zacetek, konec, cena)
@@ -77,7 +80,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
            RETURNING *
          )
          SELECT ${IZBOR} FROM nova p JOIN dvorane d ON d.id = p.dvorana_id`,
-        [filmId, filmNaslov.trim(), dvoranaId, zacetek, trajanjeMinut, cena],
+        [filmId, film.naslov, dvoranaId, zacetek, film.trajanjeMinut, cena],
       );
       return reply.code(201).header('Location', `/projekcije/${rows[0].id}`).send(rows[0]);
     },
@@ -87,7 +90,11 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
     '/projekcije/:id',
     { schema: sheme.posodobiProjekcijo, onRequest: samoAdmin },
     async (request, reply) => {
-      const { filmId, filmNaslov, trajanjeMinut, dvoranaId, zacetek, cena } = request.body;
+      const { filmId, dvoranaId, zacetek, cena } = request.body;
+
+      const film = await pridobiFilm(filmId, request.headers.authorization);
+      if (!film) return posljiNapako(reply, 404, 'NI_NAJDENO', 'Film ne obstaja.');
+
       const { rows } = await pool.query(
         `WITH posodobljena AS (
            UPDATE projekcije
@@ -99,7 +106,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
            RETURNING *
          )
          SELECT ${IZBOR} FROM posodobljena p JOIN dvorane d ON d.id = p.dvorana_id`,
-        [filmId, filmNaslov.trim(), dvoranaId, zacetek, trajanjeMinut, cena, request.params.id],
+        [filmId, film.naslov, dvoranaId, zacetek, film.trajanjeMinut, cena, request.params.id],
       );
       if (rows.length === 0) return posljiNapako(reply, 404, 'NI_NAJDENO', NI_PROJEKCIJE);
       return rows[0];

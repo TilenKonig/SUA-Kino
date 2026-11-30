@@ -10,6 +10,9 @@ async function zagon() {
   if (!process.env.DATABASE_URL) {
     throw new Error('Manjka DATABASE_URL.');
   }
+  if (!process.env.FILMI_URL) {
+    throw new Error('Manjka FILMI_URL.');
+  }
 
   await pool.query(ustvariTabele);
 
