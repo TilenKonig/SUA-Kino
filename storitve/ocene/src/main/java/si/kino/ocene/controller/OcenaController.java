@@ -1,26 +1,23 @@
-package si.kino.ocene;
+package si.kino.ocene.controller;
 
 import static org.springframework.http.HttpStatus.*;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import si.kino.ocene.dto.NovaOcena;
+import si.kino.ocene.dto.Povzetek;
+import si.kino.ocene.dto.SpremembaOcene;
+import si.kino.ocene.model.Ocena;
+import si.kino.ocene.repository.OcenaRepository;
 
 @RestController
 @RequiredArgsConstructor
 public class OcenaController {
-
-    public record NovaOcena(@NotNull Long filmId, @NotNull @Min(1) @Max(5) Integer ocena, @Size(max = 2000) String komentar) {}
-
-    public record SpremembaOcene(@NotNull @Min(1) @Max(5) Integer ocena, @Size(max = 2000) String komentar) {}
 
     private final OcenaRepository repozitorij;
 
@@ -35,7 +32,7 @@ public class OcenaController {
     }
 
     @GetMapping("/ocene/povzetek")
-    OcenaRepository.Povzetek povzetek(@RequestParam Long filmId) {
+    Povzetek povzetek(@RequestParam Long filmId) {
         return repozitorij.povzetek(filmId);
     }
 
@@ -73,7 +70,6 @@ public class OcenaController {
         return ocena;
     }
 
-    // sub je preverjen v SecurityConfig, zato je vedno število
     private static Long uporabnikId(Jwt zeton) {
         return Long.valueOf(zeton.getSubject());
     }

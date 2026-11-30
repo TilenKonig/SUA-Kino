@@ -1,15 +1,15 @@
-package si.kino.ocene;
+package si.kino.ocene.repository;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import si.kino.ocene.dto.Povzetek;
+import si.kino.ocene.model.Ocena;
 
 public interface OcenaRepository extends JpaRepository<Ocena, Long> {
 
-    record Povzetek(Double povprecje, Long stevilo) {}
-
     List<Ocena> findByFilmIdOrderByUstvarjenaDesc(Long filmId);
 
-    @Query("select new si.kino.ocene.OcenaRepository$Povzetek(coalesce(avg(o.ocena), 0), count(o)) from Ocena o where o.filmId = :filmId")
+    @Query("select new si.kino.ocene.dto.Povzetek(coalesce(avg(o.ocena), 0), count(o)) from Ocena o where o.filmId = :filmId")
     Povzetek povzetek(Long filmId);
 }
