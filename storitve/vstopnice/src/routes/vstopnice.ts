@@ -3,6 +3,7 @@ import { pool } from '../db/pool';
 import { preveriZeton, zahtevajVlogo, idUporabnika, jeAdmin } from '../auth/jwt';
 import { posljiNapako } from '../napake';
 import { pridobiProjekcijo, type Projekcija } from '../storitve/projekcije';
+import { posljiObvestilo, sporociloNakupa } from '../storitve/obvestila';
 import * as sheme from '../sheme/vstopnice';
 
 interface IdParams { id: number }
@@ -104,6 +105,14 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
        VALUES ($1, $2, $3, $4, $5) RETURNING ${STOLPCI}`,
       [idUporabnika(request), projekcijaId, vrsta, sedez, projekcija!.cena],
     );
+
+    await posljiObvestilo(
+      idUporabnika(request),
+      sporociloNakupa(projekcija!, [{ vrsta, sedez }]),
+      request.headers.authorization,
+      request.log,
+    );
+
     return reply.code(201).header('Location', `/vstopnice/${rows[0].id}`).send(rows[0]);
   });
 
@@ -132,6 +141,13 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
         sedezi.map((s) => s.sedez),
         projekcija!.cena,
       ],
+    );
+
+    await posljiObvestilo(
+      idUporabnika(request),
+      sporociloNakupa(projekcija!, sedezi),
+      request.headers.authorization,
+      request.log,
     );
     return reply.code(201).send(rows);
   });

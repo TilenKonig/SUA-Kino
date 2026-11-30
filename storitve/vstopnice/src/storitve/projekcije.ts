@@ -5,6 +5,7 @@ export interface Projekcija {
   zacetek: string;
   cena: number;
   dvorana: { vrste: number; sedezevVVrsti: number };
+  filmNaslov?: string;
 }
 
 const TIMEOUT_MS = 3000;
@@ -40,5 +41,6 @@ export async function pridobiProjekcijo(projekcijaId: number, authorization?: st
     zacetek: p.zacetek,
     cena: p.cena,
     dvorana: { vrste: p.dvorana!.vrste, sedezevVVrsti: p.dvorana!.sedezevVVrsti },
+    filmNaslov: typeof p.filmNaslov === 'string' ? p.filmNaslov : undefined,
   };
 }

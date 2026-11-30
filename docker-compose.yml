@@ -108,11 +108,14 @@ services:
         condition: service_healthy
       projekcije:
         condition: service_started
+      obvestila:
+        condition: service_started
     environment:
       PORT: "3000"
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/vstopnice_db
       JWT_SECRET: ${JWT_SECRET}
       PROJEKCIJE_URL: http://projekcije:3000
+      OBVESTILA_URL: http://obvestila:8080
     ports:
       - "5004:3000"
 
