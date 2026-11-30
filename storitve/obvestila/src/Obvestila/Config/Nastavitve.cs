@@ -55,7 +55,8 @@ public sealed record Nastavitve(string PovezovalniNiz, byte[] JwtKljuc)
             Port = naslov.IsDefaultPort ? PrivzetaVrataBaze : naslov.Port,
             Database = Uri.UnescapeDataString(baza),
             Username = Uri.UnescapeDataString(prijava[0]),
-            Password = Uri.UnescapeDataString(prijava[1])
+            Password = Uri.UnescapeDataString(prijava[1]),
+            GssEncryptionMode = GssEncryptionMode.Disable
         };
 
         return graditelj.ConnectionString;

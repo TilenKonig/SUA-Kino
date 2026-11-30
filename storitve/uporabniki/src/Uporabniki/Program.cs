@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Uporabniki.Auth;
+using Uporabniki.Clients;
 using Uporabniki.Config;
 using Uporabniki.Data;
 using Uporabniki.Models;
@@ -14,13 +15,18 @@ var builder = WebApplication.CreateBuilder(args);
 var nastavitve = Nastavitve.Preberi(builder.Configuration);
 
 builder.Services.AddSingleton(nastavitve);
-builder.Services.AddDbContext<UporabnikiDbContext>(moznosti => moznosti.UseNpgsql(nastavitve.PovezovalniNiz));
+builder.Services.AddDbContextPool<UporabnikiDbContext>(moznosti => moznosti.UseNpgsql(nastavitve.PovezovalniNiz));
 
 builder.Services.AddSingleton<IPasswordHasher<Uporabnik>, PasswordHasher<Uporabnik>>();
 builder.Services.AddSingleton<IIzdajateljZetonov, IzdajateljZetonov>();
 builder.Services.AddScoped<IUporabnikRepozitorij, UporabnikRepozitorij>();
 builder.Services.AddScoped<IUporabnikServis, UporabnikServis>();
 builder.Services.DodajPreverjanjeZetonov(nastavitve);
+builder.Services.AddHttpClient<IObvestilaOdjemalec, ObvestilaOdjemalec>(odjemalec =>
+{
+    odjemalec.BaseAddress = nastavitve.NaslovObvestil;
+    odjemalec.Timeout = TimeSpan.FromSeconds(5);
+});
 
 // Napake validacije uporabljajo ista imena polj kot JSON
 builder.Services.AddControllers(moznosti =>
