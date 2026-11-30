@@ -1,0 +1,17 @@
+.title {
+  margin-right: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}

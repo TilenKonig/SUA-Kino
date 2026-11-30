@@ -1,0 +1,18 @@
+@if (auth.isLoggedIn()) {
+  <mat-toolbar>
+    <span class="title">Kino</span>
+    @for (link of links; track link.path) {
+      <a mat-button [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+    }
+    @if (auth.isAdmin()) {
+      <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
+    }
+    <span class="spacer"></span>
+    <span>{{ auth.user()?.ime }}</span>
+    <button mat-button (click)="auth.logout()">Odjava</button>
+  </mat-toolbar>
+}
+
+<main>
+  <router-outlet />
+</main>
