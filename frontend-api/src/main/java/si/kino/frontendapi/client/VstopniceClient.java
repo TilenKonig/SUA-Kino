@@ -59,4 +59,12 @@ public class VstopniceClient {
                 .retrieve()
                 .body(Vstopnica.class);
     }
+
+    public Vstopnica unovci(Long id, String auth) {
+        return rest.put()
+                .uri("/vstopnice/{id}/unovci", id)
+                .header(AUTHORIZATION, auth)
+                .retrieve()
+                .body(Vstopnica.class);
+    }
 }
