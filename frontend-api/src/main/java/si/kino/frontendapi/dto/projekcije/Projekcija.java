@@ -1,4 +1,4 @@
-package si.kino.frontendapi.dto;
+package si.kino.frontendapi.dto.projekcije;
 
 import java.time.Instant;
 

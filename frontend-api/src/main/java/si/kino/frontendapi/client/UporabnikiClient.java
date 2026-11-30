@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import si.kino.frontendapi.config.RestClients;
-import si.kino.frontendapi.dto.Prijava;
-import si.kino.frontendapi.dto.Uporabnik;
+import si.kino.frontendapi.dto.uporabniki.Prijava;
+import si.kino.frontendapi.dto.uporabniki.Uporabnik;
 import tools.jackson.databind.JsonNode;
 
 @Component
