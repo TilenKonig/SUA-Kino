@@ -12,8 +12,8 @@ Pogodbe API in plan dela so v `docs/`.
 | `storitve/ocene/` | Ocene (C#) | Tilen |
 | `storitve/uporabniki/` | Uporabniki, JWT (C#) | Blaž |
 | `storitve/obvestila/` | Obvestila (C#) | Blaž |
-| `storitve/filmi/` | Filmi (Node/TS) | Klemen |
-| `storitve/seznam-ogledov/` | Seznam ogledov (Node/TS) | Klemen |
+| `storitve/filmi/` | Filmi (Node/JS) | Klemen |
+| `storitve/seznam-ogledov/` | Seznam ogledov (Node/JS) | Klemen |
 | `storitve/projekcije/` | Projekcije (Node/TS) | Marcel |
 | `storitve/vstopnice/` | Vstopnice (Node/TS) | Marcel |
 
