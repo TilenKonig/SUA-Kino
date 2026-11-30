@@ -1,0 +1,272 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Seznam ogledov API",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/" }],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Preveri delovanje storitve",
+        "operationId": "preveriZdravje",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Storitev deluje.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/seznam-ogledov": {
+      "get": {
+        "summary": "Vrne seznam prijavljenega uporabnika",
+        "operationId": "pridobiSeznam",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "description": "Če ga pošlješ, se mora ujemati z ID-jem uporabnika iz žetona.",
+            "schema": { "$ref": "#/components/schemas/Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Seznam vnosov prijavljenega uporabnika.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Vnos" }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "403": { "$ref": "#/components/responses/TujSeznam" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "post": {
+        "summary": "Doda film na seznam",
+        "operationId": "dodajVnos",
+        "requestBody": { "$ref": "#/components/requestBodies/VnosFilma" },
+        "responses": {
+          "201": {
+            "description": "Vnos je bil ustvarjen.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Vnos" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "409": { "$ref": "#/components/responses/PodvojenFilm" },
+          "422": { "$ref": "#/components/responses/FilmNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" },
+          "503": { "$ref": "#/components/responses/FilmiNedosegljivi" }
+        }
+      },
+      "delete": {
+        "summary": "Izprazni seznam prijavljenega uporabnika",
+        "operationId": "izprazniSeznam",
+        "responses": {
+          "204": { "description": "Seznam je prazen." },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      }
+    },
+    "/seznam-ogledov/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID vnosa na seznamu.",
+          "schema": { "$ref": "#/components/schemas/Id" }
+        }
+      ],
+      "get": {
+        "summary": "Vrne posamezen vnos s seznama",
+        "operationId": "pridobiVnos",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Vnos" },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/VnosNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      },
+      "put": {
+        "summary": "Zamenja film v obstoječem vnosu",
+        "operationId": "posodobiVnos",
+        "requestBody": { "$ref": "#/components/requestBodies/VnosFilma" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Vnos" },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/VnosNeObstaja" },
+          "409": { "$ref": "#/components/responses/PodvojenFilm" },
+          "422": { "$ref": "#/components/responses/FilmNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" },
+          "503": { "$ref": "#/components/responses/FilmiNedosegljivi" }
+        }
+      },
+      "delete": {
+        "summary": "Odstrani posamezen vnos s seznama",
+        "operationId": "izbrisiVnos",
+        "responses": {
+          "204": { "description": "Vnos je bil odstranjen." },
+          "400": { "$ref": "#/components/responses/NeveljavnaZahteva" },
+          "401": { "$ref": "#/components/responses/NeveljavenZeton" },
+          "404": { "$ref": "#/components/responses/VnosNeObstaja" },
+          "500": { "$ref": "#/components/responses/NapakaStreznika" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Žeton HS256, ki ga izda storitev Uporabniki ob prijavi."
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      "Vnos": {
+        "type": "object",
+        "required": ["id", "uporabnikId", "filmId"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/Id" },
+          "uporabnikId": { "$ref": "#/components/schemas/Id" },
+          "filmId": { "$ref": "#/components/schemas/Id" }
+        },
+        "example": { "id": 1, "uporabnikId": 2, "filmId": 3 }
+      },
+      "Napaka": {
+        "type": "object",
+        "required": ["napaka"],
+        "properties": {
+          "napaka": { "type": "string" }
+        }
+      }
+    },
+    "requestBodies": {
+      "VnosFilma": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["filmId"],
+              "properties": {
+                "filmId": { "$ref": "#/components/schemas/Id" }
+              }
+            },
+            "example": { "filmId": 3 }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Vnos": {
+        "description": "Vnos na seznamu.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Vnos" }
+          }
+        }
+      },
+      "NeveljavnaZahteva": {
+        "description": "Neveljaven ID ali neveljavno telo zahteve.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "NeveljavenZeton": {
+        "description": "Žeton manjka, je neveljaven ali je potekel.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "TujSeznam": {
+        "description": "Podani userId se ne ujema z ID-jem uporabnika iz žetona.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "VnosNeObstaja": {
+        "description": "Vnos na seznamu prijavljenega uporabnika ne obstaja.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "PodvojenFilm": {
+        "description": "Film je že na uporabnikovem seznamu.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "FilmNeObstaja": {
+        "description": "Film s podanim filmId ne obstaja v katalogu.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" },
+            "example": { "napaka": "Film ne obstaja." }
+          }
+        }
+      },
+      "NapakaStreznika": {
+        "description": "Pri obdelavi zahteve je prišlo do napake.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" }
+          }
+        }
+      },
+      "FilmiNedosegljivi": {
+        "description": "Obstoja filma trenutno ni mogoče preveriti.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Napaka" },
+            "example": { "napaka": "Storitev Filmi trenutno ni dosegljiva." }
+          }
+        }
+      }
+    }
+  }
+}
