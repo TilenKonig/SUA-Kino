@@ -41,9 +41,13 @@ class OceneTest {
     // --- pomožne metode ---
 
     static String zeton(String sub, String skrivnost, long sekundeDoPoteka) throws Exception {
+        return zeton(sub, "uporabnik", skrivnost, sekundeDoPoteka);
+    }
+
+    static String zeton(String sub, String vloga, String skrivnost, long sekundeDoPoteka) throws Exception {
         var trditve = new JWTClaimsSet.Builder()
                 .subject(sub)
-                .claim("vloga", "uporabnik")
+                .claim("vloga", vloga)
                 .expirationTime(new Date(System.currentTimeMillis() + sekundeDoPoteka * 1000))
                 .build();
         var jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), trditve);
@@ -53,6 +57,11 @@ class OceneTest {
 
     static MockHttpServletRequestBuilder kot(String sub, MockHttpServletRequestBuilder zahteva) throws Exception {
         return zahteva.header("Authorization", "Bearer " + zeton(sub, SKRIVNOST, 3600))
+                .contentType(MediaType.APPLICATION_JSON);
+    }
+
+    static MockHttpServletRequestBuilder kotAdmin(MockHttpServletRequestBuilder zahteva) throws Exception {
+        return zahteva.header("Authorization", "Bearer " + zeton("100", "admin", SKRIVNOST, 3600))
                 .contentType(MediaType.APPLICATION_JSON);
     }
 
@@ -183,5 +192,82 @@ class OceneTest {
         mvc.perform(kot("1", delete("/ocene/999")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.napaka").value("NI_NAJDENO"));
+    }
+
+    // --- povzetki za več filmov ---
+
+    @Test
+    void povzetkiVecFilmov() throws Exception {
+        ustvariOceno("1", 7, 4);
+        ustvariOceno("2", 7, 2);
+        ustvariOceno("1", 8, 5);
+        mvc.perform(kot("1", post("/ocene/povzetki")).content("{\"filmIds\": [7, 8, 9]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].filmId").value(7))
+                .andExpect(jsonPath("$[0].povprecje").value(3.0))
+                .andExpect(jsonPath("$[1].stevilo").value(1))
+                .andExpect(jsonPath("$[2].filmId").value(9))
+                .andExpect(jsonPath("$[2].stevilo").value(0));
+    }
+
+    @Test
+    void povzetkiPrazenSeznam400() throws Exception {
+        mvc.perform(kot("1", post("/ocene/povzetki")).content("{\"filmIds\": []}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // --- admin ---
+
+    @Test
+    void adminSkrijeOceno() throws Exception {
+        var id = ustvariOceno("1", 7, 4);
+        ustvariOceno("2", 7, 2);
+        mvc.perform(kotAdmin(put("/admin/ocene/" + id + "/skrita")).content("{\"skrita\": true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skrita").value(true));
+
+        // skrita ocena se ne vidi in ne šteje v povzetek
+        mvc.perform(kot("1", get("/ocene?filmId=7"))).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(kot("1", get("/ocene/povzetek?filmId=7")))
+                .andExpect(jsonPath("$.povprecje").value(2.0))
+                .andExpect(jsonPath("$.stevilo").value(1));
+    }
+
+    @Test
+    void adminPokazeOceno() throws Exception {
+        var id = ustvariOceno("1", 7, 4);
+        mvc.perform(kotAdmin(put("/admin/ocene/" + id + "/skrita")).content("{\"skrita\": true}"));
+        mvc.perform(kotAdmin(put("/admin/ocene/" + id + "/skrita")).content("{\"skrita\": false}"))
+                .andExpect(status().isOk());
+        mvc.perform(kot("1", get("/ocene?filmId=7"))).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void uporabnikNeMoreSkriti403() throws Exception {
+        var id = ustvariOceno("1", 7, 4);
+        mvc.perform(kot("1", put("/admin/ocene/" + id + "/skrita")).content("{\"skrita\": true}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.napaka").value("PREPOVEDANO"));
+    }
+
+    @Test
+    void adminIzbriseTujoOceno204() throws Exception {
+        var id = ustvariOceno("1", 7, 4);
+        mvc.perform(kotAdmin(delete("/admin/ocene/" + id))).andExpect(status().isNoContent());
+        mvc.perform(kot("1", get("/ocene?filmId=7"))).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void uporabnikNeMoreBrisatiKotAdmin403() throws Exception {
+        var id = ustvariOceno("1", 7, 4);
+        mvc.perform(kot("1", delete("/admin/ocene/" + id)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.napaka").value("PREPOVEDANO"));
+    }
+
+    @Test
+    void adminIzbriseNeobstojeco404() throws Exception {
+        mvc.perform(kotAdmin(delete("/admin/ocene/999"))).andExpect(status().isNotFound());
     }
 }
