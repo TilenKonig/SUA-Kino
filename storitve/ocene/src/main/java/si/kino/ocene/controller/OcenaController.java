@@ -71,6 +71,12 @@ public class OcenaController {
         return repozitorij.save(ocena);
     }
 
+    @DeleteMapping("/admin/ocene/{id}")
+    @ResponseStatus(NO_CONTENT)
+    void izbrisiKotAdmin(@PathVariable Long id) {
+        repozitorij.delete(najdi(id));
+    }
+
     private Ocena najdi(Long id) {
         return repozitorij.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Ocena ne obstaja."));
