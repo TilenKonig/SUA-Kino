@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "ocene", uniqueConstraints = @UniqueConstraint(columnNames = {"film_id", "uporabnik_id"}))
@@ -28,4 +29,7 @@ public class Ocena {
 
     @Column(nullable = false)
     private Instant ustvarjena = Instant.now();
+
+    @ColumnDefault("false")
+    private boolean skrita;
 }

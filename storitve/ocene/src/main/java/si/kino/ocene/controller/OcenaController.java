@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import si.kino.ocene.dto.NovaOcena;
 import si.kino.ocene.dto.Povzetek;
+import si.kino.ocene.dto.VidnostOcene;
 import si.kino.ocene.dto.SpremembaOcene;
 import si.kino.ocene.model.Ocena;
 import si.kino.ocene.repository.OcenaRepository;
@@ -30,7 +31,7 @@ public class OcenaController {
 
     @GetMapping("/ocene")
     List<Ocena> ocene(@RequestParam Long filmId) {
-        return repozitorij.findByFilmIdOrderByUstvarjenaDesc(filmId);
+        return repozitorij.findByFilmIdAndSkritaFalseOrderByUstvarjenaDesc(filmId);
     }
 
     @GetMapping("/ocene/povzetek")
@@ -63,9 +64,20 @@ public class OcenaController {
         repozitorij.delete(mojaOcena(id, zeton));
     }
 
-    private Ocena mojaOcena(Long id, Jwt zeton) {
-        var ocena = repozitorij.findById(id)
+    @PutMapping("/admin/ocene/{id}/skrita")
+    Ocena skrij(@PathVariable Long id, @Valid @RequestBody VidnostOcene vnos) {
+        var ocena = najdi(id);
+        ocena.setSkrita(vnos.skrita());
+        return repozitorij.save(ocena);
+    }
+
+    private Ocena najdi(Long id) {
+        return repozitorij.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Ocena ne obstaja."));
+    }
+
+    private Ocena mojaOcena(Long id, Jwt zeton) {
+        var ocena = najdi(id);
         if (!ocena.getUporabnikId().equals(uporabnikId(zeton))) {
             throw new ResponseStatusException(FORBIDDEN, "Spreminjate lahko samo svoje ocene.");
         }
