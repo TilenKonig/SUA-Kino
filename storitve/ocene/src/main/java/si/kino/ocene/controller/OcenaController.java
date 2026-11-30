@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import si.kino.ocene.client.FilmClient;
 import si.kino.ocene.dto.NovaOcena;
 import si.kino.ocene.dto.Povzetek;
 import si.kino.ocene.dto.PovzetekFilma;
@@ -26,6 +27,7 @@ import si.kino.ocene.repository.OcenaRepository;
 public class OcenaController {
 
     private final OcenaRepository repozitorij;
+    private final FilmClient filmClient;
 
     @GetMapping("/health")
     String health() {
@@ -55,6 +57,9 @@ public class OcenaController {
     @PostMapping("/ocene")
     @ResponseStatus(CREATED)
     Ocena ustvari(@Valid @RequestBody NovaOcena vnos, @AuthenticationPrincipal Jwt zeton) {
+        if (!filmClient.filmObstaja(vnos.filmId(), zeton.getTokenValue())) {
+            throw new ResponseStatusException(NOT_FOUND, "Film ne obstaja.");
+        }
         var ocena = new Ocena();
         ocena.setFilmId(vnos.filmId());
         ocena.setUporabnikId(uporabnikId(zeton));
