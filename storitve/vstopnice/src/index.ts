@@ -10,6 +10,9 @@ async function zagon() {
   if (!process.env.DATABASE_URL) {
     throw new Error('Manjka DATABASE_URL.');
   }
+  if (!process.env.PROJEKCIJE_URL) {
+    throw new Error('Manjka PROJEKCIJE_URL.');
+  }
 
   await pool.query(ustvariTabele);
 

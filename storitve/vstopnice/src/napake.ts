@@ -1,10 +1,24 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 
+export class NapakaStoritve extends Error {
+  storitev: string;
+
+  constructor(storitev: string, vzrok?: unknown) {
+    super(`Storitev ${storitev} trenutno ni na voljo.`, { cause: vzrok });
+    this.storitev = storitev;
+  }
+}
+
 export function posljiNapako(reply: FastifyReply, status: number, napaka: string, sporocilo: string) {
   return reply.code(status).send({ napaka, sporocilo });
 }
 
 export function obravnavaNapak(error: FastifyError, request: FastifyRequest, reply: FastifyReply) {
+  if (error instanceof NapakaStoritve) {
+    request.log.error({ vzrok: error.cause }, error.message);
+    return posljiNapako(reply, 503, 'STORITEV_NI_NA_VOLJO', error.message);
+  }
+  
   if (error.validation) {
     return posljiNapako(reply, 400, 'NEVELJAVNA_ZAHTEVA', error.message);
   }

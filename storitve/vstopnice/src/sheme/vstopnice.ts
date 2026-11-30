@@ -33,7 +33,6 @@ const projekcijaParam = {
   required: ['projekcijaId'],
 };
 
-// uporabnikId je neobvezen; če je poslan, se mora ujemati s sub, sicer 403
 const uporabnikIdPolje = { type: 'integer', minimum: 1, description: 'Neobvezno, mora biti enak sub iz žetona' };
 
 const skupno = { tags: ['Vstopnice'], security: [{ bearerAuth: [] }] };
@@ -77,7 +76,7 @@ export const nakup = {
     required: ['projekcijaId', 'vrsta', 'sedez'],
     additionalProperties: false,
   },
-  response: { 201: vstopnica, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka },
+  response: { 201: vstopnica, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka, 503: napaka },
 };
 
 export const skupinskiNakup = {
@@ -93,7 +92,7 @@ export const skupinskiNakup = {
     required: ['projekcijaId', 'sedezi'],
     additionalProperties: false,
   },
-  response: { 201: { type: 'array', items: vstopnica }, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka },
+  response: { 201: { type: 'array', items: vstopnica }, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka, 503: napaka },
 };
 
 export const zamenjavaSedeza = {
@@ -101,7 +100,7 @@ export const zamenjavaSedeza = {
   summary: 'Zamenjava sedeža pred začetkom projekcije (lastnik ali admin)',
   params: idParam,
   body: sedezVnos,
-  response: { 200: vstopnica, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka },
+  response: { 200: vstopnica, 400: napaka, 401: napaka, 403: napaka, 404: napaka, 409: napaka, 503: napaka },
 };
 
 export const unovcenje = {

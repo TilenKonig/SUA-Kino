@@ -106,10 +106,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      projekcije:
+        condition: service_started
     environment:
       PORT: "3000"
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/vstopnice_db
       JWT_SECRET: ${JWT_SECRET}
+      PROJEKCIJE_URL: http://projekcije:3000
     ports:
       - "5004:3000"
 
