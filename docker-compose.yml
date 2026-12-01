@@ -150,5 +150,11 @@ services:
     ports:
       - "5000:8080"
 
+  frontend:
+    build: ./frontend
+    depends_on: [frontend-api]
+    ports:
+      - "4200:8080"
+
 volumes:
   pgdata:
