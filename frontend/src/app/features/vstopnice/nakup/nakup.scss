@@ -1,0 +1,45 @@
+.platno {
+  max-width: 480px;
+  margin: 16px 0;
+  padding: 4px;
+  text-align: center;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.mreza {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.vrsta {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.oznaka {
+  width: 24px;
+  color: var(--mat-sys-outline);
+}
+
+button:not([mat-flat-button]) {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 6px;
+  background: var(--mat-sys-surface);
+  cursor: pointer;
+}
+
+button.izbran {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+button:disabled:not([mat-flat-button]) {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-outline);
+  cursor: not-allowed;
+}

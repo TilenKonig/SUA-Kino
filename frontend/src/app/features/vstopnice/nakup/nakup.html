@@ -1,0 +1,32 @@
+@if (sedezi.value()?.projekcija; as projekcija) {
+  <h1>{{ projekcija.filmNaslov }}</h1>
+  <p>
+    {{ projekcija.zacetek | date: 'd. M. yyyy, HH:mm' }} · {{ projekcija.dvorana.ime }} ·
+    {{ projekcija.cena | number: '1.2-2' }} € na sedež
+  </p>
+
+  <div class="platno">Platno</div>
+  <div class="mreza">
+    @for (vrsta of vrste(); track vrsta) {
+      <div class="vrsta">
+        <span class="oznaka">{{ vrsta }}</span>
+        @for (sedez of sedeziVVrsti(); track sedez) {
+          <button
+            [class]="jeIzbran(vrsta, sedez) ? 'izbran' : ''"
+            [disabled]="jeZaseden(vrsta, sedez)"
+            [attr.aria-label]="'Vrsta ' + vrsta + ', sedež ' + sedez"
+            [attr.aria-pressed]="jeIzbran(vrsta, sedez)"
+            (click)="preklopi(vrsta, sedez)"
+          >
+            {{ sedez }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <p>
+    Izbranih: {{ izbrani().length }} (največ 10) · Skupaj: <strong>{{ cena() | number: '1.2-2' }} €</strong>
+  </p>
+  <button mat-flat-button [disabled]="izbrani().length === 0" (click)="kupi()">Kupi</button>
+}
