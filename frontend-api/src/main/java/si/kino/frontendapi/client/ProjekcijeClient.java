@@ -9,16 +9,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import si.kino.frontendapi.dto.projekcije.Dvorana;
-import java.time.Instant;
 import si.kino.frontendapi.config.RestClients;
+import si.kino.frontendapi.dto.projekcije.NovaProjekcija;
 import si.kino.frontendapi.dto.projekcije.Projekcija;
 
 @Component
 public class ProjekcijeClient {
-
-    // projekcija, kot jo pričakuje storitev Projekcije (naslov in trajanje filma pošlje klicatelj)
-    public record VnosProjekcije(Long filmId, String filmNaslov, Integer trajanjeMinut, Long dvoranaId,
-                                 Instant zacetek, Double cena) {}
 
     private final RestClient rest;
 
@@ -84,7 +80,7 @@ public class ProjekcijeClient {
                 .toBodilessEntity();
     }
 
-    public Projekcija ustvariProjekcijo(VnosProjekcije vnos, String auth) {
+    public Projekcija ustvariProjekcijo(NovaProjekcija vnos, String auth) {
         return rest.post()
                 .uri("/projekcije")
                 .header(AUTHORIZATION, auth)
@@ -93,7 +89,7 @@ public class ProjekcijeClient {
                 .body(Projekcija.class);
     }
 
-    public Projekcija posodobiProjekcijo(Long id, VnosProjekcije vnos, String auth) {
+    public Projekcija posodobiProjekcijo(Long id, NovaProjekcija vnos, String auth) {
         return rest.put()
                 .uri("/projekcije/{id}", id)
                 .header(AUTHORIZATION, auth)

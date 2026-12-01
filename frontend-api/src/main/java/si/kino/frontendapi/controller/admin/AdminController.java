@@ -31,7 +31,6 @@ import si.kino.frontendapi.dto.projekcije.Projekcija;
 import si.kino.frontendapi.dto.uporabniki.Obvestilo;
 import si.kino.frontendapi.dto.uporabniki.Uporabnik;
 import si.kino.frontendapi.dto.vstopnice.Vstopnica;
-import si.kino.frontendapi.service.AdminService;
 import tools.jackson.databind.JsonNode;
 
 // Samo vloga admin (pravilo /api/admin/** v SecurityConfig), storitve še enkrat preverijo vlogo same
@@ -41,7 +40,6 @@ import tools.jackson.databind.JsonNode;
 @RequiredArgsConstructor
 public class AdminController {
 
-    private final AdminService adminService;
     private final UporabnikiClient uporabnikiClient;
     private final FilmiClient filmiClient;
     private final ProjekcijeClient projekcijeClient;
@@ -116,13 +114,13 @@ public class AdminController {
     @PostMapping("/projekcije")
     @ResponseStatus(HttpStatus.CREATED)
     Projekcija ustvariProjekcijo(@Valid @RequestBody NovaProjekcija projekcija, @RequestHeader(AUTHORIZATION) String auth) {
-        return adminService.ustvariProjekcijo(projekcija, auth);
+        return projekcijeClient.ustvariProjekcijo(projekcija, auth);
     }
 
     @PutMapping("/projekcije/{id}")
     Projekcija posodobiProjekcijo(@PathVariable Long id, @Valid @RequestBody NovaProjekcija projekcija,
                                   @RequestHeader(AUTHORIZATION) String auth) {
-        return adminService.posodobiProjekcijo(id, projekcija, auth);
+        return projekcijeClient.posodobiProjekcijo(id, projekcija, auth);
     }
 
     @DeleteMapping("/projekcije/{id}")
