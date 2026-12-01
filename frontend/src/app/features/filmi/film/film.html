@@ -1,0 +1,69 @@
+@if (film.value(); as film) {
+  <h1>{{ film.naslov }}</h1>
+  <p>
+    {{ film.trajanjeMinut }} min ·
+    @if (film.povprecnaOcena !== null) {
+      ★ {{ film.povprecnaOcena | number: '1.1-1' }} ({{ film.steviloOcen }})
+    } @else {
+      Še brez ocen
+    }
+  </p>
+  <mat-chip-set>
+    @for (zanr of film.zanri; track zanr) {
+      <mat-chip>{{ zanr }}</mat-chip>
+    }
+  </mat-chip-set>
+  <p>{{ film.opis }}</p>
+
+  @if (film.seznamOgledovId; as seznamId) {
+    <button mat-stroked-button (click)="odstraniSSeznama(seznamId)">Odstrani s seznama ogledov</button>
+  } @else {
+    <button mat-flat-button (click)="dodajNaSeznam()">Dodaj na seznam ogledov</button>
+  }
+
+  <h2>Projekcije</h2>
+  <mat-list>
+    @for (projekcija of film.projekcije; track projekcija.id) {
+      <mat-list-item>
+        <span matListItemTitle>{{ projekcija.zacetek | date: 'd. M. yyyy, HH:mm' }} · {{ projekcija.dvorana.ime }}</span>
+        <span matListItemLine>{{ projekcija.cena | number: '1.2-2' }} €</span>
+        <a matListItemMeta mat-button [routerLink]="['/projekcije', projekcija.id, 'nakup']">Kupi</a>
+      </mat-list-item>
+    } @empty {
+      <p>Ni prihodnjih projekcij.</p>
+    }
+  </mat-list>
+
+  <h2>Ocene</h2>
+  <form [formGroup]="form" (ngSubmit)="shraniOceno()">
+    <mat-form-field class="ocena">
+      <mat-label>Ocena</mat-label>
+      <mat-select formControlName="ocena">
+        @for (vrednost of [1, 2, 3, 4, 5]; track vrednost) {
+          <mat-option [value]="vrednost">{{ vrednost }} ★</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="komentar">
+      <mat-label>Komentar</mat-label>
+      <input matInput formControlName="komentar" />
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="form.invalid">
+      {{ mojaOcena() ? 'Shrani spremembo' : 'Oceni' }}
+    </button>
+  </form>
+
+  <mat-list>
+    @for (ocena of film.ocene; track ocena.id) {
+      <mat-list-item>
+        <span matListItemTitle>{{ ocena.ocena }} ★ {{ ocena.mojaOcena ? '(moja ocena)' : '' }}</span>
+        <span matListItemLine>{{ ocena.komentar }}</span>
+        @if (ocena.mojaOcena) {
+          <button matListItemMeta mat-button (click)="izbrisiOceno(ocena.id)">Izbriši</button>
+        }
+      </mat-list-item>
+    } @empty {
+      <p>Film še nima ocen.</p>
+    }
+  </mat-list>
+}
