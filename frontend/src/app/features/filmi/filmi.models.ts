@@ -1,5 +1,10 @@
 // Oblike odgovorov Frontend API-ja (dto/filmi, dto/projekcije)
 
+export interface Zanr {
+  id: number;
+  ime: string;
+}
+
 export interface FilmKartica {
   id: number;
   naslov: string;
