@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable, Signal, inject } from '@angular/core';
-import { FilmKartica, FilmPodrobnosti, Ocena, SeznamOgledovVnos } from './filmi.models';
+import { FilmKartica, FilmPodrobnosti, Ocena, SeznamOgledovVnos, Zanr } from './filmi.models';
 
 // Klici /api za filme, ocene in seznam ogledov.
 // GET-i so httpResource (signal z value(), isLoading(), reload()), klicati jih je treba ob ustvarjanju komponente.
@@ -12,8 +12,13 @@ export class FilmiService {
     return httpResource<FilmKartica[]>(() => '/api/filmi');
   }
 
-  film(id: Signal<string>) {
-    return httpResource<FilmPodrobnosti>(() => `/api/filmi/${id()}`);
+  // brez id-ja (npr. film še ni izbran) se zahteva ne pošlje
+  film(id: Signal<string | undefined>) {
+    return httpResource<FilmPodrobnosti>(() => (id() ? `/api/filmi/${id()}` : undefined));
+  }
+
+  zanri() {
+    return httpResource<Zanr[]>(() => '/api/zanri');
   }
 
   dodajOceno(filmId: number, ocena: number, komentar: string) {

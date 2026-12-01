@@ -1,0 +1,16 @@
+// skupen slog zavihkov: obrazec v vrstici nad tabelo
+:host {
+  display: block;
+  padding-top: 16px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+table {
+  margin-bottom: 24px;
+}
