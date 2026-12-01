@@ -1,0 +1,32 @@
+<h1>Filmi</h1>
+
+<div class="grid">
+  @for (film of filmi.value(); track film.id) {
+    <mat-card appearance="outlined">
+      <a [routerLink]="['/filmi', film.id]">
+        <mat-card-header>
+          <mat-card-title>{{ film.naslov }}</mat-card-title>
+          <mat-card-subtitle>{{ film.trajanjeMinut }} min</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-chip-set>
+            @for (zanr of film.zanri; track zanr) {
+              <mat-chip>{{ zanr }}</mat-chip>
+            }
+          </mat-chip-set>
+          <p>
+            @if (film.povprecnaOcena !== null) {
+              ★ {{ film.povprecnaOcena | number: '1.1-1' }} ({{ film.steviloOcen }})
+            } @else {
+              Še brez ocen
+            }
+          </p>
+        </mat-card-content>
+      </a>
+    </mat-card>
+  } @empty {
+    @if (!filmi.isLoading()) {
+      <p>Ni filmov.</p>
+    }
+  }
+</div>
