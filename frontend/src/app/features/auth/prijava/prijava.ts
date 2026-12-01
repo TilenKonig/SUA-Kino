@@ -1,6 +1,28 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
-  template: `<h1>Prijava</h1>`,
+  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  templateUrl: './prijava.html',
+  styleUrl: '../auth.scss',
 })
-export default class PrijavaPage {}
+export default class PrijavaPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    geslo: ['', Validators.required],
+  });
+
+  protected submit() {
+    const { email, geslo } = this.form.getRawValue();
+    this.auth.prijava(email, geslo).subscribe(() => this.router.navigate(['/filmi']));
+  }
+}

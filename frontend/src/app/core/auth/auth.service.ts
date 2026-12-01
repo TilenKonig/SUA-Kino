@@ -1,18 +1,33 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
 
 const TOKEN_KEY = 'token';
 
 export interface LoggedInUser { id: number; ime: string; vloga: string; }
+export interface Prijava { zeton: string; potece: string; }
+export interface Uporabnik { id: number; ime: string; email: string; vloga: string; }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
   readonly token = signal(localStorage.getItem(TOKEN_KEY));
   readonly user = computed(() => decodeToken(this.token()));
   readonly isLoggedIn = computed(() => this.user() !== null);
   readonly isAdmin = computed(() => this.user()?.vloga === 'admin');
+
+  prijava(email: string, geslo: string): Observable<Prijava> {
+    return this.http
+      .post<Prijava>('/api/avtentikacija/prijava', { email, geslo })
+      .pipe(tap(odgovor => this.saveToken(odgovor.zeton)));
+  }
+
+  registracija(ime: string, email: string, geslo: string): Observable<Uporabnik> {
+    return this.http.post<Uporabnik>('/api/avtentikacija/registracija', { ime, email, geslo });
+  }
 
   saveToken(token: string) {
     localStorage.setItem(TOKEN_KEY, token);
