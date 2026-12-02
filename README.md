@@ -8,8 +8,8 @@ Pogodbe API in plan dela so v `docs/`.
 | Mapa | Vsebina | Lastnik |
 |------|---------|---------|
 | `frontend/` | Angular | Tilen |
-| `frontend-api/` | Frontend API (C#) | Tilen |
-| `storitve/ocene/` | Ocene (C#) | Tilen |
+| `frontend-api/` | Frontend API (Spring Boot) | Tilen |
+| `storitve/ocene/` | Ocene (Spring Boot) | Tilen |
 | `storitve/uporabniki/` | Uporabniki, JWT (C#) | Blaž |
 | `storitve/obvestila/` | Obvestila (C#) | Blaž |
 | `storitve/filmi/` | Filmi (Node/JS) | Klemen |
@@ -29,6 +29,30 @@ docker compose up -d postgres
 ```
 
 `init.sql` se izvede samo ob prvem zagonu. Če dodaš bazo: `docker compose down -v` in znova zaženi.
+
+## Swagger / OpenAPI
+
+Po `docker compose up -d --build`:
+
+| Storitev | Swagger UI | OpenAPI spec |
+|----------|------------|--------------|
+| Frontend (Angular) | – (aplikacija: http://localhost:4200) | – |
+| Frontend API | http://localhost:5000/docs | http://localhost:5000/v3/api-docs |
+| Uporabniki | http://localhost:5001/swagger | http://localhost:5001/openapi/v1.json |
+| Obvestila | http://localhost:5002/swagger | http://localhost:5002/openapi/v1.json |
+| Filmi | – | http://localhost:3000/openapi.json |
+| Seznam ogledov | – | http://localhost:3001/openapi.json |
+| Projekcije | http://localhost:5003/docs | http://localhost:5003/openapi.json |
+| Vstopnice | http://localhost:5004/docs | http://localhost:5004/openapi.json |
+| Ocene | http://localhost:5005/docs | http://localhost:5005/v3/api-docs |
+
+Spec brez UI-ja lahko odpreš v https://editor.swagger.io (File → Import URL).
+
+## Dokumentacija
+
+- Zasnova in tehnični plan (Claude Docs): https://claude.ai/artifact/UXJVTeYGf8ugtP9WVLXaRo
+- [docs/plan-dela.md](docs/plan-dela.md) – kaj je treba narediti
+- [docs/plan-frontend.md](docs/plan-frontend.md) – plan za Frontend API in Angular
 
 ## Kako delamo
 
