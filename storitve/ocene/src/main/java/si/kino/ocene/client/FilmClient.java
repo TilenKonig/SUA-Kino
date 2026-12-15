@@ -3,6 +3,7 @@ package si.kino.ocene.client;
 import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 
 import java.time.Duration;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -30,6 +31,7 @@ public class FilmClient {
             restClient.get()
                     .uri("/filmi/{id}", filmId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + zeton)
+                    .header("Correlation-ID", MDC.get("correlationId")) // isti ID kot v prejetem zahtevku
                     .retrieve()
                     .toBodilessEntity();
             return true;
