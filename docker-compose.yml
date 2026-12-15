@@ -41,12 +41,15 @@ services:
         condition: service_healthy
       obvestila:
         condition: service_started
+      logi:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/uporabniki_db
       JWT_SECRET: ${JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       NOTIFICATIONS_URL: http://obvestila:8080
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "5001:8080"
 
@@ -55,9 +58,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      logi:
+        condition: service_healthy        
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/obvestila_db
       JWT_SECRET: ${JWT_SECRET}
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "5002:8080"
 
@@ -67,10 +73,13 @@ services:
       PORT: "3000"
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/filmi_db"
       JWT_SECRET: "${JWT_SECRET}"
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "3000:3000"
     depends_on:
       postgres:
+        condition: service_healthy
+      logi:
         condition: service_healthy
 
   seznam-ogledov:
@@ -80,10 +89,13 @@ services:
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/seznam_ogledov_db"
       JWT_SECRET: "${JWT_SECRET}"
       MOVIES_URL: "http://filmi:3000"
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "3001:3000"
     depends_on:
       postgres:
+        condition: service_healthy
+      logi:
         condition: service_healthy
 
   projekcije:
@@ -93,11 +105,14 @@ services:
         condition: service_healthy
       filmi:
         condition: service_started
+      logi:
+        condition: service_healthy
     environment:
       PORT: "3000"
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/projekcije_db
       JWT_SECRET: ${JWT_SECRET}
       FILMI_URL: http://filmi:3000
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "5003:3000"
 
@@ -110,12 +125,15 @@ services:
         condition: service_started
       obvestila:
         condition: service_started
+      logi:
+        condition: service_healthy
     environment:
       PORT: "3000"
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/vstopnice_db
       JWT_SECRET: ${JWT_SECRET}
       PROJEKCIJE_URL: http://projekcije:3000
       OBVESTILA_URL: http://obvestila:8080
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "5004:3000"
 
@@ -126,12 +144,15 @@ services:
         condition: service_healthy
       filmi:
         condition: service_started
+      logi:
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ocene_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       FILMI_URL: http://filmi:3000
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "5005:8080"
 
@@ -147,6 +168,7 @@ services:
       PROJEKCIJE_URL: http://projekcije:3000
       VSTOPNICE_URL: http://vstopnice:3000
       OCENE_URL: http://ocene:8080
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
     ports:
       - "5000:8080"
 
@@ -156,5 +178,42 @@ services:
     ports:
       - "4200:8080"
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: kino
+      RABBITMQ_DEFAULT_PASS: kino
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  logi:
+    build: ./storitve/logi
+    ports:
+      - "3005:3000"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/logi_db
+      RABBITMQ_URL: amqp://kino:kino@rabbitmq:5672
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   pgdata:
+  rabbitmq_data:

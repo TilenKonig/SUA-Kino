@@ -5,3 +5,4 @@ CREATE DATABASE seznam_ogledov_db;
 CREATE DATABASE ocene_db;
 CREATE DATABASE projekcije_db;
 CREATE DATABASE vstopnice_db;
+CREATE DATABASE logi_db;
