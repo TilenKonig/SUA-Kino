@@ -1,4 +1,6 @@
+import type { FastifyRequest } from 'fastify';
 import { NapakaStoritve } from '../napake';
+import { glaveZaKlic, zapisiLog } from '../logiranje';
 
 export interface Projekcija {
   id: number;
@@ -10,18 +12,24 @@ export interface Projekcija {
 
 const TIMEOUT_MS = 3000;
 
-export async function pridobiProjekcijo(projekcijaId: number, authorization?: string): Promise<Projekcija | null> {
+export async function pridobiProjekcijo(projekcijaId: number, request: FastifyRequest): Promise<Projekcija | null> {
+  const url = `${process.env.PROJEKCIJE_URL}/projekcije/${projekcijaId}`;
+  zapisiLog(request, 'INFO', `Klic storitve Projekcije GET ${url}`);
+
   let odgovor: Response;
   try {
-    odgovor = await fetch(`${process.env.PROJEKCIJE_URL}/projekcije/${projekcijaId}`, {
-      headers: authorization ? { Authorization: authorization } : {},
+    odgovor = await fetch(url, {
+      headers: glaveZaKlic(request),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (napaka) {
     throw new NapakaStoritve('Projekcije', napaka);
   }
 
-  if (odgovor.status === 404) return null;
+  if (odgovor.status === 404) {
+    zapisiLog(request, 'WARN', `Projekcija ${projekcijaId} ne obstaja (Projekcije so vrnile 404)`);
+    return null;
+  }
   if (!odgovor.ok) {
     throw new NapakaStoritve('Projekcije', `Projekcije so vrnile status ${odgovor.status}`);
   }

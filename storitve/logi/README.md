@@ -196,3 +196,53 @@ Priporočene knjižnice:
 
 Exchange, Queue in njuno povezavo samodejno ustvari mikrostoritev
 `logi` ob zagonu.
+
+### Projekcije in Vstopnice
+
+Obe storitvi (Node/TS, Fastify) imata beleženje v `src/logiranje.ts`
+(knjižnica `amqplib`).
+
+- **Correlation ID**: Fastify ga vzame iz headerja `Correlation-ID`
+  (`requestIdHeader`), sicer ustvari nov UUID. Na voljo je kot
+  `request.id` in se vrne v headerju odgovora `Correlation-ID`.
+- **Posredovanje**: klici na druge storitve (`Vstopnice → Projekcije`,
+  `Vstopnice → Obvestila`, `Projekcije → Filmi`) pošljejo isti
+  `Correlation-ID` in isti JWT (`glaveZaKlic(request)`).
+- **Kaj se beleži**:
+  - vsaka zahteva ob koncu: `Klic storitve POST /vstopnice - 201 (12 ms)`
+    (2xx/3xx = INFO, 4xx = WARN, 5xx = ERROR),
+  - klici drugih storitev: `Klic storitve Projekcije GET http://projekcije:3000/projekcije/6`,
+  - poslovni dogodki: ustvarjena/posodobljena/izbrisana projekcija ali dvorana,
+    nakup, skupinski nakup, zamenjava sedeža, unovčenje in brisanje vstopnice,
+  - napake: nedosegljiva storitev (ERROR, 503), nepričakovana napaka (ERROR, 500),
+    neobstoječ film/projekcija in neuspelo obvestilo (WARN).
+- `/health`, `/docs` in `/openapi.json` se ne beležijo.
+- Fastifyjev privzeti logger (pino) je izklopljen, da v konzoli ni
+  podvojenih izpisov.
+- **Izpad RabbitMQ**: storitev deluje naprej, logi se izpisujejo v konzolo
+  in čakajo v pomnilniku (največ 1000). `amqplib` se sam ponovno poveže in
+  čakajoči logi se takrat pošljejo. Brez `RABBITMQ_URL` storitev logira samo
+  v konzolo.
+- Dogodki brez HTTP zahteve (zagon, povezava z RabbitMQ) gredo samo v konzolo,
+  z `-` namesto URL-ja in Correlation ID-ja.
+
+Primer sledenja enemu nakupu (`Correlation-ID: test-nakup-123`):
+
+```text
+INFO vstopnice  http://localhost:5004/vstopnice        - Klic storitve Projekcije GET http://projekcije:3000/projekcije/6
+INFO projekcije http://projekcije:3000/projekcije/6    - Klic storitve GET /projekcije/6 - 200 (5 ms)
+INFO vstopnice  http://localhost:5004/vstopnice        - Kupljena vstopnica 1 (projekcija 6, vrsta 2, sedež 3, uporabnik 1)
+INFO vstopnice  http://localhost:5004/vstopnice        - Klic storitve Obvestila POST http://obvestila:8080/obvestila (uporabnik 1)
+INFO vstopnice  http://localhost:5004/vstopnice        - Klic storitve POST /vstopnice - 201 (48 ms)
+```
+
+Preizkus:
+
+```bash
+curl -X POST http://localhost:5004/vstopnice \
+  -H "Authorization: Bearer <zeton>" -H "Content-Type: application/json" \
+  -H "Correlation-ID: test-nakup-123" \
+  -d '{"projekcijaId": 6, "vrsta": 2, "sedez": 3}'
+curl -X POST http://localhost:3005/logs
+curl http://localhost:3005/logs/2026-12-15/2026-12-15
+```
