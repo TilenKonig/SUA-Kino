@@ -1,6 +1,7 @@
 import { zgradiAplikacijo } from './app';
 import { pool } from './db/pool';
 import { ustvariTabele } from './db/tabele';
+import { poveziRabbitMQ, zapisiSistemskiLog } from './logiranje';
 
 async function zagon() {
   const skrivnost = process.env.JWT_SECRET;
@@ -16,8 +17,17 @@ async function zagon() {
 
   await pool.query(ustvariTabele);
 
+  // Brez RabbitMQ storitev deluje naprej, logi gredo samo v konzolo.
+  if (process.env.RABBITMQ_URL) {
+    await poveziRabbitMQ(process.env.RABBITMQ_URL);
+  } else {
+    zapisiSistemskiLog('WARN', 'RABBITMQ_URL ni nastavljen, logi se izpisujejo samo v konzolo.');
+  }
+
   const app = await zgradiAplikacijo();
-  await app.listen({ host: '0.0.0.0', port: Number(process.env.PORT ?? 3000) });
+  const port = Number(process.env.PORT ?? 3000);
+  await app.listen({ host: '0.0.0.0', port });
+  zapisiSistemskiLog('INFO', `Projekcije poslušajo na vratih ${port}.`);
 
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
@@ -27,7 +37,7 @@ async function zagon() {
 }
 
 zagon().catch(async (napaka) => {
-  console.error('Zagon ni uspel:', napaka);
+  zapisiSistemskiLog('ERROR', `Zagon ni uspel: ${napaka instanceof Error ? napaka.message : napaka}`);
   await pool.end().catch(() => {});
   process.exit(1);
 });

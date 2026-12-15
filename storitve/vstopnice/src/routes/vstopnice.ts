@@ -5,6 +5,7 @@ import { posljiNapako } from '../napake';
 import { pridobiProjekcijo, type Projekcija } from '../storitve/projekcije';
 import { posljiObvestilo, sporociloNakupa } from '../storitve/obvestila';
 import * as sheme from '../sheme/vstopnice';
+import { zapisiLog } from '../logiranje';
 
 interface IdParams { id: number }
 interface ProjekcijaParams { projekcijaId: number }
@@ -96,7 +97,7 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
     const { projekcijaId, vrsta, sedez, uporabnikId } = request.body;
     if (tujUporabnik(request, uporabnikId)) return prepovedanTujUporabnik(reply);
 
-    const projekcija = await pridobiProjekcijo(projekcijaId, request.headers.authorization);
+    const projekcija = await pridobiProjekcijo(projekcijaId, request);
     const napaka = napakaProjekcije(reply, projekcija, [{ vrsta, sedez }]);
     if (napaka) return napaka;
 
@@ -105,12 +106,15 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
        VALUES ($1, $2, $3, $4, $5) RETURNING ${STOLPCI}`,
       [idUporabnika(request), projekcijaId, vrsta, sedez, projekcija!.cena],
     );
+    zapisiLog(
+      request, 'INFO',
+      `Kupljena vstopnica ${rows[0].id} (projekcija ${projekcijaId}, vrsta ${vrsta}, sedež ${sedez}, uporabnik ${idUporabnika(request)})`,
+    );
 
     await posljiObvestilo(
       idUporabnika(request),
       sporociloNakupa(projekcija!, [{ vrsta, sedez }]),
-      request.headers.authorization,
-      request.log,
+      request,
     );
 
     return reply.code(201).header('Location', `/vstopnice/${rows[0].id}`).send(rows[0]);
@@ -125,7 +129,7 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
       return posljiNapako(reply, 400, 'PODVOJEN_SEDEZ', 'Isti sedež je v zahtevi naveden večkrat.');
     }
 
-    const projekcija = await pridobiProjekcijo(projekcijaId, request.headers.authorization);
+    const projekcija = await pridobiProjekcijo(projekcijaId, request);
     const napaka = napakaProjekcije(reply, projekcija, sedezi);
     if (napaka) return napaka;
 
@@ -142,12 +146,15 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
         projekcija!.cena,
       ],
     );
+    zapisiLog(
+      request, 'INFO',
+      `Skupinski nakup ${rows.length} vstopnic (projekcija ${projekcijaId}, uporabnik ${idUporabnika(request)})`,
+    );
 
     await posljiObvestilo(
       idUporabnika(request),
       sporociloNakupa(projekcija!, sedezi),
-      request.headers.authorization,
-      request.log,
+      request,
     );
     return reply.code(201).send(rows);
   });
@@ -167,7 +174,7 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
       return posljiNapako(reply, 409, 'ZE_UNOVCENA', 'Unovčene vstopnice ni mogoče spreminjati.');
     }
 
-    const projekcija = await pridobiProjekcijo(vstopnica.projekcijaId, request.headers.authorization);
+    const projekcija = await pridobiProjekcijo(vstopnica.projekcijaId, request);
     const napaka = napakaProjekcije(reply, projekcija, [{ vrsta, sedez }]);
     if (napaka) return napaka;
 
@@ -179,6 +186,10 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
     if (rows.length === 0) {
       return posljiNapako(reply, 409, 'ZE_UNOVCENA', 'Unovčene vstopnice ni mogoče spreminjati.');
     }
+    zapisiLog(
+      request, 'INFO',
+      `Zamenjan sedež vstopnice ${request.params.id}: ${vstopnica.vrsta}/${vstopnica.sedez} -> ${vrsta}/${sedez}`,
+    );
     return rows[0];
   });
 
@@ -191,7 +202,10 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
          WHERE id = $1 AND unovcena = false RETURNING ${STOLPCI}`,
         [request.params.id],
       );
-      if (rows.length > 0) return rows[0];
+      if (rows.length > 0) {
+        zapisiLog(request, 'INFO', `Unovčena vstopnica ${request.params.id}`);
+        return rows[0];
+      }
 
       const { rowCount } = await pool.query('SELECT 1 FROM vstopnice WHERE id = $1', [request.params.id]);
       if (rowCount === 0) return posljiNapako(reply, 404, 'NI_NAJDENO', NI_VSTOPNICE);
@@ -207,6 +221,7 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
     async (request, reply) => {
       const { rowCount } = await pool.query('DELETE FROM vstopnice WHERE id = $1', [request.params.id]);
       if (rowCount === 0) return posljiNapako(reply, 404, 'NI_NAJDENO', NI_VSTOPNICE);
+      zapisiLog(request, 'INFO', `Izbrisana vstopnica ${request.params.id}`);
       return reply.code(204).send();
     },
   );
@@ -215,7 +230,8 @@ const vstopniceRoutes: FastifyPluginAsync = async (app) => {
     '/vstopnice/projekcija/:projekcijaId',
     { schema: sheme.izbrisVstopnicProjekcije, onRequest: samoAdmin },
     async (request, reply) => {
-      await pool.query('DELETE FROM vstopnice WHERE projekcija_id = $1', [request.params.projekcijaId]);
+      const { rowCount } = await pool.query('DELETE FROM vstopnice WHERE projekcija_id = $1', [request.params.projekcijaId]);
+      zapisiLog(request, 'INFO', `Izbrisanih ${rowCount ?? 0} vstopnic projekcije ${request.params.projekcijaId}`);
       return reply.code(204).send();
     },
   );

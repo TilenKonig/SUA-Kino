@@ -1,4 +1,5 @@
-import type { FastifyBaseLogger } from 'fastify';
+import type { FastifyRequest } from 'fastify';
+import { glaveZaKlic, zapisiLog } from '../logiranje';
 import type { Projekcija } from './projekcije';
 
 const TIMEOUT_MS = 3000;
@@ -31,24 +32,24 @@ export function sporociloNakupa(projekcija: Projekcija, sedezi: KupljenSedez[]):
 export async function posljiObvestilo(
   uporabnikId: number,
   sporocilo: string,
-  authorization: string | undefined,
-  log: FastifyBaseLogger,
+  request: FastifyRequest,
 ): Promise<void> {
+  const url = `${process.env.OBVESTILA_URL}/obvestila`;
+  zapisiLog(request, 'INFO', `Klic storitve Obvestila POST ${url} (uporabnik ${uporabnikId})`);
+
   try {
-    const odgovor = await fetch(`${process.env.OBVESTILA_URL}/obvestila`, {
+    const odgovor = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(authorization ? { Authorization: authorization } : {}),
-      },
+      headers: { 'Content-Type': 'application/json', ...glaveZaKlic(request) },
       body: JSON.stringify({ uporabnikId, sporocilo }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     if (!odgovor.ok) {
-      log.warn({ status: odgovor.status, uporabnikId }, 'Obvestila so zavrnila obvestilo o nakupu');
+      zapisiLog(request, 'WARN', `Obvestila so zavrnila obvestilo o nakupu (status ${odgovor.status}, uporabnik ${uporabnikId})`);
     }
   } catch (napaka) {
-    log.warn({ err: napaka, uporabnikId }, 'Obvestila niso dosegljiva, obvestilo o nakupu ni poslano');
+    const vzrok = napaka instanceof Error ? napaka.message : String(napaka);
+    zapisiLog(request, 'WARN', `Obvestila niso dosegljiva, obvestilo o nakupu ni poslano (uporabnik ${uporabnikId}): ${vzrok}`);
   }
 }

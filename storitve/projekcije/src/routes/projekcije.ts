@@ -4,6 +4,7 @@ import { preveriZeton, zahtevajVlogo } from '../auth/jwt';
 import { posljiNapako } from '../napake';
 import * as sheme from '../sheme/projekcije';
 import { pridobiFilm } from '../storitve/filmi';
+import { zapisiLog } from '../logiranje';
 
 interface IdParams { id: number }
 interface Filtri { filmId?: number; dvoranaId?: number }
@@ -70,7 +71,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
     async (request, reply) => {
       const { filmId, dvoranaId, zacetek, cena } = request.body;
 
-      const film = await pridobiFilm(filmId, request.headers.authorization);
+      const film = await pridobiFilm(filmId, request);
       if (!film) return posljiNapako(reply, 404, 'NI_NAJDENO', 'Film ne obstaja.');
 
       const { rows } = await pool.query(
@@ -82,6 +83,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
          SELECT ${IZBOR} FROM nova p JOIN dvorane d ON d.id = p.dvorana_id`,
         [filmId, film.naslov, dvoranaId, zacetek, film.trajanjeMinut, cena],
       );
+      zapisiLog(request, 'INFO', `Ustvarjena projekcija ${rows[0].id} (film ${filmId}, dvorana ${dvoranaId})`);
       return reply.code(201).header('Location', `/projekcije/${rows[0].id}`).send(rows[0]);
     },
   );
@@ -92,7 +94,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
     async (request, reply) => {
       const { filmId, dvoranaId, zacetek, cena } = request.body;
 
-      const film = await pridobiFilm(filmId, request.headers.authorization);
+      const film = await pridobiFilm(filmId, request);
       if (!film) return posljiNapako(reply, 404, 'NI_NAJDENO', 'Film ne obstaja.');
 
       const { rows } = await pool.query(
@@ -109,6 +111,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
         [filmId, film.naslov, dvoranaId, zacetek, film.trajanjeMinut, cena, request.params.id],
       );
       if (rows.length === 0) return posljiNapako(reply, 404, 'NI_NAJDENO', NI_PROJEKCIJE);
+      zapisiLog(request, 'INFO', `Posodobljena projekcija ${request.params.id} (film ${filmId}, dvorana ${dvoranaId})`);
       return rows[0];
     },
   );
@@ -119,6 +122,7 @@ const projekcijeRoutes: FastifyPluginAsync = async (app) => {
     async (request, reply) => {
       const { rowCount } = await pool.query('DELETE FROM projekcije WHERE id = $1', [request.params.id]);
       if (rowCount === 0) return posljiNapako(reply, 404, 'NI_NAJDENO', NI_PROJEKCIJE);
+      zapisiLog(request, 'INFO', `Izbrisana projekcija ${request.params.id}`);
       return reply.code(204).send();
     },
   );
