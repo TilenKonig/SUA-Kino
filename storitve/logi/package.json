@@ -1,0 +1,12 @@
+{
+    "name": "logi",
+    "version": "1.0.0",
+    "scripts": {
+        "start": "node app.js"
+    },
+    "dependencies": {
+        "express": "^5.1.0",
+        "amqplib": "^0.10.8",
+        "pg": "^8.16.0"
+    }
+}
