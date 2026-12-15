@@ -1,7 +1,9 @@
 package si.kino.ocene;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -15,6 +17,7 @@ import com.nimbusds.jwt.SignedJWT;
 import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -22,13 +25,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.server.ResponseStatusException;
 import si.kino.ocene.client.FilmClient;
 import si.kino.ocene.repository.OcenaRepository;
 
 // H2 v pomnilniku namesto Postgresa, žetoni podpisani kot v Uporabnikih
-@SpringBootTest(properties = "JWT_SECRET=" + OceneTest.SKRIVNOST)
+// RABBITMQ_URL kaže na neobstoječa vrata, da testi ne polnijo pravega queue-ja v Dockerju
+@SpringBootTest(properties = {"JWT_SECRET=" + OceneTest.SKRIVNOST, "RABBITMQ_URL=amqp://kino:kino@localhost:1"})
 @AutoConfigureMockMvc
 class OceneTest {
 
@@ -43,6 +48,22 @@ class OceneTest {
     // namesto pravega klica na storitev Filmi
     @MockitoBean
     FilmClient filmClient;
+
+    // pravi bean (če ga ni, test pade), pošiljanje v RabbitMQ pa se pri izpadu le izpiše
+    @MockitoSpyBean
+    RabbitTemplate amqp;
+
+    @Test
+    void correlationIdSeOhraniInLogGreVRabbit() throws Exception {
+        mvc.perform(get("/health").header("Correlation-ID", "abc-123"))
+                .andExpect(header().string("Correlation-ID", "abc-123"));
+        verify(amqp).convertAndSend(eq("kino.logs"), eq(""), argThat((Object log) -> log.toString().contains("abc-123")));
+    }
+
+    @Test
+    void correlationIdSeUstvariCeGaNi() throws Exception {
+        mvc.perform(get("/health")).andExpect(header().exists("Correlation-ID"));
+    }
 
     @BeforeEach
     void pripravi() {
