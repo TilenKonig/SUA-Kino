@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: frontend-api
+  rabbitmq:
+    # RABBITMQ_URL iz okolja, za zagon brez Dockerja privzeto localhost
+    addresses: "${RABBITMQ_URL:amqp://kino:kino@localhost:5672}"
+    connection-timeout: 2s
+
+springdoc:
+  swagger-ui:
+    path: /docs

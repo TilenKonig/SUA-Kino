@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
@@ -23,7 +25,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class LogFilter extends OncePerRequestFilter {
 
     public static final String GLAVA = "Correlation-ID";
+    private static final String APLIKACIJA = "ocene";
     private static final String EXCHANGE = "kino.logs";
+    private static final DateTimeFormatter CAS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss,SSS").withZone(ZoneOffset.UTC);
 
     // Oblika sporočila, ki jo pričakuje storitev logi
     record Log(String timestamp, String logType, String url, String correlationId, String application, String message) {}
@@ -46,11 +50,27 @@ public class LogFilter extends OncePerRequestFilter {
     }
 
     private void zapisi(HttpServletRequest req, int status, String id) {
-        String tip = status >= 500 ? "ERROR" : status >= 400 ? "WARN" : "INFO";
-        var log = new Log(Instant.now().toString(), tip, req.getRequestURL().toString(), id, "ocene",
-                "Klic storitve %s %s - %d".formatted(req.getMethod(), req.getRequestURI(), status));
-        System.out.println("%s %s %s Correlation: %s [ocene] - <* %s *>".formatted(
-                log.timestamp().substring(0, 23).replace('T', ' ').replace('.', ','), tip, log.url(), id, log.message()));
+        Instant cas = Instant.now();
+        String tip = tipLoga(status);
+        String url = req.getRequestURL().toString();
+        String sporocilo = "Klic storitve %s %s - %d".formatted(req.getMethod(), req.getRequestURI(), status);
+
+        izpisi(cas, tip, url, id, sporocilo);
+        posljiVRabbit(new Log(cas.toString(), tip, url, id, APLIKACIJA, sporocilo));
+    }
+
+    private static String tipLoga(int status) {
+        if (status >= 500) return "ERROR";
+        if (status >= 400) return "WARN";
+        return "INFO";
+    }
+
+    // 2026-12-15 16:26:04,797 INFO <url> Correlation: <id> [ocene] - <* sporočilo *>
+    private static void izpisi(Instant cas, String tip, String url, String id, String sporocilo) {
+        System.out.printf("%s %s %s Correlation: %s [%s] - <* %s *>%n", CAS.format(cas), tip, url, id, APLIKACIJA, sporocilo);
+    }
+
+    private void posljiVRabbit(Log log) {
         try {
             amqp.convertAndSend(EXCHANGE, "", log);
         } catch (Exception e) { // RabbitMQ ne sme podreti zahtevka
