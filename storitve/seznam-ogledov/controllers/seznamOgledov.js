@@ -20,11 +20,14 @@ function napaka(res, status, sporocilo) {
   return res.status(status).json({ napaka: sporocilo });
 }
 
-async function preveriFilm(filmId, res) {
+async function preveriFilm(filmId, res, correlationId) {
   try {
     const url = new URL(`/filmi/${filmId}`, process.env.MOVIES_URL);
     const odgovor = await fetch(url, {
       signal: AbortSignal.timeout(3000),
+      headers: {
+      'Correlation-ID': correlationId,
+  },
     });
 
     const status = odgovor.status;
@@ -121,7 +124,7 @@ const dodajVnos = zUporabnikom(async (req, res, uporabnikId) => {
     return napaka(res, 400, 'Neveljaven filmId.');
   }
 
-  if (!(await preveriFilm(filmId, res))) {
+  if (!(await preveriFilm(filmId, res, req.correlationId))) {
     return;
   }
 
@@ -145,7 +148,7 @@ const posodobiVnos = zUporabnikom(async (req, res, uporabnikId) => {
     return napaka(res, 400, 'Neveljaven ID vnosa ali filmId.');
   }
 
-  if (!(await preveriFilm(filmId, res))) {
+  if (!(await preveriFilm(filmId, res, req.correlationId))) {
     return;
   }
 
