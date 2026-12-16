@@ -36,6 +36,7 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
 
         gostitelj.UseSetting("DATABASE_URL", naslovBaze);
         gostitelj.UseSetting("JWT_SECRET", JwtSkrivnost);
+        gostitelj.UseSetting("RABBITMQ_URL", "");
     }
 }
 

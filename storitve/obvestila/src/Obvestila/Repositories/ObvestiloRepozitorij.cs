@@ -63,7 +63,7 @@ public class ObvestiloRepozitorij(ObvestilaDbContext baza) : IObvestiloRepozitor
         return stevilo > 0;
     }
 
-    public Task IzbrisiPoUporabnikihAsync(int[] uporabnikIdji, CancellationToken prekinitev)
+    public Task<int> IzbrisiPoUporabnikihAsync(int[] uporabnikIdji, CancellationToken prekinitev)
     {
         return baza.Obvestila
             .Where(o => uporabnikIdji.Contains(o.UporabnikId))
