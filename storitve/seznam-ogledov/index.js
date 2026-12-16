@@ -3,10 +3,13 @@ const { readFile } = require('node:fs/promises');
 const { join } = require('node:path');
 const db = require('./db/pool');
 const seznamOgledovRoutes = require('./routes/seznamOgledov');
+const { connectRabbitMQ } = require('./rabbitmq');
+const logger = require('./middleware/logger');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
 
+app.use(logger);
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
@@ -28,8 +31,10 @@ async function start() {
     join(__dirname, 'db', 'create-tables.sql'),
     'utf8'
   );
-  await db.query(sql);
 
+  await db.query(sql);
+  await connectRabbitMQ();
+  
   app.listen(port, '0.0.0.0', () => {
     console.log(`Seznam ogledov posluša na vratih ${port}.`);
   });
