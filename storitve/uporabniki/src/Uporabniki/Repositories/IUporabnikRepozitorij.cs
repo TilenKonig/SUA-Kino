@@ -19,5 +19,5 @@ public interface IUporabnikRepozitorij
     /// <returns><c>false</c>, če uporabnik ne obstaja.</returns>
     Task<bool> PosodobiGesloAsync(int id, string gesloHash, CancellationToken prekinitev);
 
-    Task IzbrisiAsync(int[] idji, CancellationToken prekinitev);
+    Task<int> IzbrisiAsync(int[] idji, CancellationToken prekinitev);
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Npgsql;
+using RabbitMQ.Client;
 using Uporabniki.Dtos;
 
 namespace Uporabniki.Config;
@@ -9,7 +10,8 @@ public sealed record Nastavitve(
     string PovezovalniNiz,
     byte[] JwtKljuc,
     RegistracijaZahteva? Admin,
-    Uri NaslovObvestil)
+    Uri NaslovObvestil,
+    Uri? NaslovRabbitMQ)
 {
     // HS256 zahteva vsaj 256-bitni ključ
     private const int NajmanjsaDolzinaKljuca = 32;
@@ -25,7 +27,39 @@ public sealed record Nastavitve(
 
         var naslovObvestil = SestaviNaslovStoritve(konfiguracija, "NOTIFICATIONS_URL");
 
-        return new Nastavitve(povezovalniNiz, jwtKljuc, PreberiAdmina(konfiguracija), naslovObvestil);
+        return new Nastavitve(
+            povezovalniNiz,
+            jwtKljuc,
+            PreberiAdmina(konfiguracija),
+            naslovObvestil,
+            PreberiNaslovRabbitMQ(konfiguracija));
+    }
+
+    // Brez RabbitMQ storitev deluje, logi gredo samo v konzolo
+    private static Uri? PreberiNaslovRabbitMQ(IConfiguration konfiguracija)
+    {
+        var vrednost = konfiguracija["RABBITMQ_URL"];
+
+        if (string.IsNullOrWhiteSpace(vrednost))
+            return null;
+
+        // Sporočilo ne vsebuje naslova, ker je v njem geslo
+        const string napaka = "RABBITMQ_URL mora biti oblike amqp://uporabnik:geslo@streznik:5672.";
+
+        if (!Uri.TryCreate(vrednost, UriKind.Absolute, out var naslov) || naslov.Scheme is not ("amqp" or "amqps"))
+            throw new InvalidOperationException(napaka);
+
+        // Knjižnica zavrne še nekatere oblike, njena napaka pa lahko vsebuje geslo
+        try
+        {
+            _ = new ConnectionFactory { Uri = naslov };
+        }
+        catch (ArgumentException)
+        {
+            throw new InvalidOperationException(napaka);
+        }
+
+        return naslov;
     }
 
     private static Uri SestaviNaslovStoritve(IConfiguration konfiguracija, string ime)

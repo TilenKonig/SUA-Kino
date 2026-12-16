@@ -24,6 +24,7 @@ Migracije se izvedejo ob zagonu.
 | `DATABASE_URL` | da | `postgres://uporabnik:geslo@streznik:5432/baza`, brez parametrov; posebni znaki morajo biti URL-kodirani |
 | `JWT_SECRET` | da | skupna skrivnost vseh storitev, vsaj 32 bajtov |
 | `NOTIFICATIONS_URL` | da | naslov storitve Obvestila, npr. `http://obvestila:8080` |
+| `RABBITMQ_URL` | ne | `amqp://uporabnik:geslo@streznik:5672`; brez nje gredo logi samo v konzolo |
 | `ADMIN_EMAIL` | ne | email admina |
 | `ADMIN_PASSWORD` | ne | geslo admina, 8-128 znakov |
 
@@ -58,6 +59,20 @@ Admin nastane ob zagonu, če sta nastavljeni obe spremenljivki. Če je nastavlje
 ## Povezava z Obvestili
 
 Ob izbrisu Uporabniki najprej pokličejo `DELETE /obvestila?uporabnikId=` in posredujejo glavo `Authorization` iz zahteve. Šele po uspešnem odgovoru izbrišejo uporabnika. Če Obvestila zahtevo zavrnejo ali ne odgovorijo v 5 sekundah, vrnejo `503`, uporabnik ostane in izbris se lahko ponovi.
+
+## Beleženje
+
+Vsak klic (razen `/health`, `/swagger` in `/openapi`) se izpiše v konzolo in pošlje v RabbitMQ na exchange `kino.logs`, v obliki, dogovorjeni s storitvijo [logi](../logi/README.md):
+
+```text
+2026-12-16 16:26:04,797 INFO http://localhost:5001/uporabniki Correlation: 123 [uporabniki] - <* Klic storitve GET /uporabniki - 200 (12 ms) *>
+```
+
+- Raven: 2xx in 3xx `INFO`, 4xx `WARN`, 5xx `ERROR`.
+- `Correlation-ID` se prevzame iz zahteve, sicer ustvari nov, in se vrne v odgovoru. Klic storitve Obvestila dobi isti ID.
+- Beležijo se tudi registracija, prijava (tudi neuspešna), spremembe profila in gesla ter izbrisi. Gesla, žetoni, emaili in vsebina sporočil se ne beležijo.
+- Med izpadom RabbitMQ storitev deluje naprej, v pomnilniku počaka največ 1000 najnovejših logov.
+- Dogodki brez zahteve (npr. zagon) gredo samo v konzolo.
 
 ## Žeton
 

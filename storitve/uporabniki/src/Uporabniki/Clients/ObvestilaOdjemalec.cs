@@ -1,8 +1,12 @@
 using Microsoft.Net.Http.Headers;
+using Uporabniki.Belezenje;
 
 namespace Uporabniki.Clients;
 
-public class ObvestilaOdjemalec(HttpClient odjemalec, ILogger<ObvestilaOdjemalec> dnevnik) : IObvestilaOdjemalec
+public class ObvestilaOdjemalec(
+    HttpClient odjemalec,
+    IHttpContextAccessor dostop,
+    ILogger<ObvestilaOdjemalec> dnevnik) : IObvestilaOdjemalec
 {
     public async Task<bool> PoskusiIzbrisatiAsync(
         int[] uporabnikIdji,
@@ -13,6 +17,11 @@ public class ObvestilaOdjemalec(HttpClient odjemalec, ILogger<ObvestilaOdjemalec
 
         using var zahteva = new HttpRequestMessage(HttpMethod.Delete, $"obvestila?{poizvedba}");
         zahteva.Headers.TryAddWithoutValidation(HeaderNames.Authorization, avtorizacija);
+        zahteva.Headers.TryAddWithoutValidation(BelezenjeKlicev.GlavaKorelacije, dostop.HttpContext?.TraceIdentifier);
+
+        dnevnik.LogInformation(
+            "Klic storitve Obvestila DELETE {Naslov}",
+            $"{odjemalec.BaseAddress}{zahteva.RequestUri}");
 
         try
         {

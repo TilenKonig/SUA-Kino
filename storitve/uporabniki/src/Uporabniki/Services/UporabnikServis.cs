@@ -21,6 +21,8 @@ public class UporabnikServis(
         if (!await repozitorij.PoskusiDodatiAsync(uporabnik, prekinitev))
             return null;
 
+        dnevnik.LogInformation("Registriran uporabnik {Id}.", uporabnik.Id);
+
         return VOdgovor(uporabnik);
     }
 
@@ -32,13 +34,19 @@ public class UporabnikServis(
         {
             // Enako zahtevno delo, da čas odgovora ne razkrije, ali email obstaja
             zgoscevalnikGesel.HashPassword(null!, zahteva.Geslo);
+            dnevnik.LogWarning("Neuspešna prijava: uporabnik z vpisanim emailom ne obstaja.");
             return null;
         }
 
         var preverjanje = zgoscevalnikGesel.VerifyHashedPassword(uporabnik, uporabnik.GesloHash, zahteva.Geslo);
 
         if (preverjanje == PasswordVerificationResult.Failed)
+        {
+            dnevnik.LogWarning("Neuspešna prijava uporabnika {Id}: napačno geslo.", uporabnik.Id);
             return null;
+        }
+
+        dnevnik.LogInformation("Prijava uporabnika {Id} je uspela.", uporabnik.Id);
 
         return izdajateljZetonov.Izdaj(uporabnik);
     }
@@ -81,6 +89,8 @@ public class UporabnikServis(
         if (uporabnik is null)
             return (IzidSpremembe.NeObstaja, null);
 
+        dnevnik.LogInformation("Posodobljen profil uporabnika {Id}.", id);
+
         return (IzidSpremembe.Uspeh, uporabnik);
     }
 
@@ -97,12 +107,17 @@ public class UporabnikServis(
         var preverjanje = zgoscevalnikGesel.VerifyHashedPassword(uporabnik, uporabnik.GesloHash, zahteva.StaroGeslo);
 
         if (preverjanje == PasswordVerificationResult.Failed)
+        {
+            dnevnik.LogWarning("Menjava gesla uporabnika {Id} zavrnjena: napačno trenutno geslo.", id);
             return IzidMenjaveGesla.NapacnoGeslo;
+        }
 
         var gesloHash = zgoscevalnikGesel.HashPassword(uporabnik, zahteva.NovoGeslo);
 
         if (!await repozitorij.PosodobiGesloAsync(id, gesloHash, prekinitev))
             return IzidMenjaveGesla.NeObstaja;
+
+        dnevnik.LogInformation("Zamenjano geslo uporabnika {Id}.", id);
 
         return IzidMenjaveGesla.Uspeh;
     }
@@ -122,7 +137,8 @@ public class UporabnikServis(
             return IzidIzbrisa.ObvestilaNedosegljiva;
 
         // Obvestil ni več, zato izbris dokončamo tudi, če odjemalec medtem prekine zahtevo
-        await repozitorij.IzbrisiAsync(idji, CancellationToken.None);
+        var stevilo = await repozitorij.IzbrisiAsync(idji, CancellationToken.None);
+        dnevnik.LogInformation("Izbrisani uporabniki: {Stevilo} (zahtevani ID-ji {Idji}).", stevilo, idji);
 
         return IzidIzbrisa.Uspeh;
     }

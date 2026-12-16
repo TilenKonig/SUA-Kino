@@ -91,12 +91,27 @@ public class NastavitveTests
             () => Preberi(VeljavenNaslov, VeljavnaSkrivnost, naslovObvestil: naslov));
     }
 
+    // Vse to mora ustaviti storitev ob zagonu in ne sme razkriti gesla
+    [Theory]
+    [InlineData("rabbitmq:5672")]
+    [InlineData("http://kino:xw7@rabbitmq:5672")]
+    [InlineData("amqp://kino:xw7@rabbitmq:5672/prva/druga")]
+    public void Preberi_ZavrneNeveljavenNaslovRabbitMQ(string naslov)
+    {
+        var napaka = Assert.Throws<InvalidOperationException>(
+            () => Preberi(VeljavenNaslov, VeljavnaSkrivnost, naslovRabbitMQ: naslov));
+
+        Assert.DoesNotContain("xw7", napaka.Message);
+        Assert.Null(napaka.InnerException);
+    }
+
     private static Nastavitve Preberi(
         string? databaseUrl,
         string? jwtSkrivnost,
         string? adminEmail = null,
         string? adminGeslo = null,
-        string? naslovObvestil = VeljavenNaslovObvestil)
+        string? naslovObvestil = VeljavenNaslovObvestil,
+        string? naslovRabbitMQ = null)
     {
         var vrednosti = new Dictionary<string, string?>
         {
@@ -104,7 +119,8 @@ public class NastavitveTests
             ["JWT_SECRET"] = jwtSkrivnost,
             ["ADMIN_EMAIL"] = adminEmail,
             ["ADMIN_PASSWORD"] = adminGeslo,
-            ["NOTIFICATIONS_URL"] = naslovObvestil
+            ["NOTIFICATIONS_URL"] = naslovObvestil,
+            ["RABBITMQ_URL"] = naslovRabbitMQ
         };
 
         var konfiguracija = new ConfigurationBuilder()
