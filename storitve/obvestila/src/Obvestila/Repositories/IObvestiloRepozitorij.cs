@@ -24,5 +24,5 @@ public interface IObvestiloRepozitorij
     /// <returns><c>false</c>, če obvestilo ne obstaja.</returns>
     Task<bool> IzbrisiAsync(int id, CancellationToken prekinitev);
 
-    Task IzbrisiPoUporabnikihAsync(int[] uporabnikIdji, CancellationToken prekinitev);
+    Task<int> IzbrisiPoUporabnikihAsync(int[] uporabnikIdji, CancellationToken prekinitev);
 }

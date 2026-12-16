@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Obvestila.Auth;
+using Obvestila.Belezenje;
 using Obvestila.Config;
 using Obvestila.Data;
 using Obvestila.Repositories;
@@ -17,6 +18,7 @@ builder.Services.AddDbContextPool<ObvestilaDbContext>(moznosti => moznosti.UseNp
 builder.Services.AddScoped<IObvestiloRepozitorij, ObvestiloRepozitorij>();
 builder.Services.AddScoped<IObvestiloServis, ObvestiloServis>();
 builder.Services.DodajPreverjanjeZetonov(nastavitve);
+builder.Services.DodajBelezenje();
 
 // Napake validacije uporabljajo ista imena polj kot JSON
 builder.Services.AddControllers(moznosti =>
@@ -34,6 +36,8 @@ await using (var obseg = app.Services.CreateAsyncScope())
     await baza.Database.MigrateAsync();
 }
 
+// Prvi v cevovodu, da zabeleži tudi 401, 403 in 500
+app.UseMiddleware<BelezenjeKlicev>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();

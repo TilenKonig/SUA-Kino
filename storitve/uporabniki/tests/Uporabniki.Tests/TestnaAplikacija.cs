@@ -48,6 +48,7 @@ public class TestnaAplikacija : WebApplicationFactory<Program>, IAsyncLifetime
         gostitelj.UseSetting("ADMIN_EMAIL", AdminEmail);
         gostitelj.UseSetting("ADMIN_PASSWORD", AdminGeslo);
         gostitelj.UseSetting("NOTIFICATIONS_URL", "http://obvestila.test");
+        gostitelj.UseSetting("RABBITMQ_URL", "");
 
         gostitelj.ConfigureTestServices(storitve => storitve
             .AddHttpClient<IObvestilaOdjemalec, ObvestilaOdjemalec>()

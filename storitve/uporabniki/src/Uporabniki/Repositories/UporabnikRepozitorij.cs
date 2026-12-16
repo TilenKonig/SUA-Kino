@@ -85,7 +85,7 @@ public class UporabnikRepozitorij(UporabnikiDbContext baza) : IUporabnikRepozito
         return stevilo > 0;
     }
 
-    public Task IzbrisiAsync(int[] idji, CancellationToken prekinitev)
+    public Task<int> IzbrisiAsync(int[] idji, CancellationToken prekinitev)
     {
         return baza.Uporabniki
             .Where(u => idji.Contains(u.Id))

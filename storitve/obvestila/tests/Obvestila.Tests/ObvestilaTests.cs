@@ -371,7 +371,7 @@ public class ObvestilaTests(TestnaAplikacija aplikacija)
     }
 
     // Enake trditve, kot jih izda storitev Uporabniki
-    private static string Zeton(
+    internal static string Zeton(
         int uporabnikId,
         string vloga = "uporabnik",
         string skrivnost = TestnaAplikacija.JwtSkrivnost,

@@ -21,6 +21,7 @@ Migracije se izvedejo ob zagonu.
 |---|---|---|
 | `DATABASE_URL` | da | `postgres://uporabnik:geslo@streznik:5432/baza`, brez parametrov; posebni znaki morajo biti URL-kodirani |
 | `JWT_SECRET` | da | ista skrivnost kot v storitvi Uporabniki, vsaj 32 bajtov |
+| `RABBITMQ_URL` | ne | `amqp://uporabnik:geslo@streznik:5672`; brez nje gredo logi samo v konzolo |
 
 `docker-compose.yml` sestavi `DATABASE_URL` iz `POSTGRES_USER` in `POSTGRES_PASSWORD`, zato geslo tam ne sme imeti znakov `@ : / # ? %`.
 
@@ -52,6 +53,20 @@ Poti `/obvestila` zahtevajo žeton iz storitve [Uporabniki](../uporabniki/README
 Pošljite uporabnikovo glavo `Authorization`. Če obvestilo ne uspe, naj glavna operacija (npr. nakup vstopnice) vseeno uspe.
 
 Storitev [Uporabniki](../uporabniki/README.md) ob izbrisu uporabnika pokliče `DELETE /obvestila?uporabnikId=`.
+
+## Beleženje
+
+Vsak klic (razen `/health`, `/swagger` in `/openapi`) se izpiše v konzolo in pošlje v RabbitMQ na exchange `kino.logs`, v obliki, dogovorjeni s storitvijo [logi](../logi/README.md):
+
+```text
+2026-12-16 16:26:04,797 INFO http://localhost:5002/obvestila Correlation: 123 [obvestila] - <* Klic storitve GET /obvestila - 200 (12 ms) *>
+```
+
+- Raven: 2xx in 3xx `INFO`, 4xx `WARN`, 5xx `ERROR`.
+- `Correlation-ID` se prevzame iz zahteve, sicer ustvari nov, in se vrne v odgovoru.
+- Beležijo se tudi ustvarjanje, spremembe in izbrisi obvestil. Gesla, žetoni, emaili in vsebina sporočil se ne beležijo.
+- Med izpadom RabbitMQ storitev deluje naprej, v pomnilniku počaka največ 1000 najnovejših logov.
+- Dogodki brez zahteve (npr. zagon) gredo samo v konzolo.
 
 ## Testi
 

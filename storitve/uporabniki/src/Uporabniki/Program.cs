@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Uporabniki.Auth;
+using Uporabniki.Belezenje;
 using Uporabniki.Clients;
 using Uporabniki.Config;
 using Uporabniki.Data;
@@ -22,6 +23,7 @@ builder.Services.AddSingleton<IIzdajateljZetonov, IzdajateljZetonov>();
 builder.Services.AddScoped<IUporabnikRepozitorij, UporabnikRepozitorij>();
 builder.Services.AddScoped<IUporabnikServis, UporabnikServis>();
 builder.Services.DodajPreverjanjeZetonov(nastavitve);
+builder.Services.DodajBelezenje();
 builder.Services.AddHttpClient<IObvestilaOdjemalec, ObvestilaOdjemalec>(odjemalec =>
 {
     odjemalec.BaseAddress = nastavitve.NaslovObvestil;
@@ -50,6 +52,8 @@ await using (var obseg = app.Services.CreateAsyncScope())
     }
 }
 
+// Prvi v cevovodu, da zabeleži tudi 401, 403 in 500
+app.UseMiddleware<BelezenjeKlicev>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
